@@ -1,10 +1,10 @@
 ---
 title: Execution & Dispatch
-repo: spf13/cobra
 sources:
   - command.go
   - args.go
   - cobra.go
+  - completions.go
 ---
 
 ```mermaid
@@ -18,11 +18,11 @@ flowchart LR
 
 ## Abstract
 
-Execution changes a flat list of typed words into a command that runs. The dispatcher starts at the root command and walks the command tree one word at a time. At each level, it goes into the child whose name matches the next command word. When no child matches, the command where the dispatcher stops is the *target command*, and the other words go to it. If a word is almost the name of a command, the framework shows a suggestion. This paper describes how the dispatcher finds the target command and what occurs after that.
+Execution changes a flat list of typed words into a command that runs. The dispatcher starts at the [root command](../../terms/root-command/README.md) and walks the command tree one word at a time. At each level, it goes into the child whose name matches the next command word. When no child matches, the dispatcher stops. The command where it stops is the [target command](../../terms/target-command/README.md), and the other words go to it. This paper describes how the dispatcher finds the target command and what occurs after that.
 
 ## Introduction
 
-The shell gives a program only a list of words. Some of these words are command words, which name a path in the tree. The other words are flags, flag values, and positional arguments, in the order that the user typed them. The first task of the framework is to separate these words. It must find how deep in the tree the user wants to go. Then it must give all other words to the target command.
+The shell gives a program only a list of words. Some of these words are command words, which name a path in the tree. The other words are [flags](../../terms/flag/README.md), flag values, and positional arguments, in the order that the user typed them. The first task of the framework is to separate these words. It must find how deep in the tree the user wants to go. Then it must give all other words to the target command.
 
 This task is more difficult than a search for the first word that is not a flag. Some flags take the next word as their value. The dispatcher must not read that value as a command word. If the dispatcher makes this mistake, it selects the wrong command or loses a positional argument. Thus, the dispatcher examines flags and command words together, from the top of the tree to the bottom.
 
@@ -33,6 +33,7 @@ This task is more difficult than a search for the first word that is not a flag.
 - [Command Tree](../command-tree/README.md) shows the structure that the dispatcher walks.
 - [Flag Handling](../flag-handling/README.md) shows the flags that the dispatcher must skip.
 - [Argument Validation](../argument-validation/README.md) shows the check on the other words before the main action.
+- [Shell Completion](../shell-completion/README.md) uses the same walk to find the command that the user completes.
 
 ## Description
 
@@ -40,7 +41,7 @@ This task is more difficult than a search for the first word that is not a flag.
 
 1. It adds the help command, if the root command has subcommands.
 2. It adds the hidden command for completion requests, but only when the shell calls it.
-3. It adds the completion command, which writes completion scripts.
+3. It adds the completion command, which writes completion scripts. If the root command has no other subcommands, it adds this command only when the user calls it.
 
 The framework also makes sure that each command group that a child refers to exists. By default, the input words are the words of the process after the program name. The author can set different words, for example in a test.
 
@@ -65,9 +66,10 @@ sequenceDiagram
 - If a flag and its value are one word with an equals sign, the dispatcher skips only that word.
 - If a flag needs a value and has no equals sign, the dispatcher also skips the next word.
 - If a flag does not need a value, such as a true-or-false switch, the dispatcher does not skip the next word.
+- If the dispatcher does not know a flag at the current level, it assumes that the flag needs a value.
 - A double dash stops the search, and all words after it are positional arguments.
 
-**Two walk strategies.** The default strategy finds the target command first. Then the target command parses all the flags. The other strategy is *traverse children*, and the author turns it on at the root command. With this strategy, the dispatcher parses the flags of each level before it goes down to the next level. Thus, a parent can accept its own local flags before a child word. Both strategies give the same result: a target command and the words that remain.
+**Two walk strategies.** The default strategy finds the target command first. Then the target command parses all the flags. The other strategy is *traverse children*, and the author turns it on at the root command. With this strategy, the dispatcher parses the flags of each level before it goes down to the next level. Thus, a parent can accept its own [local flag](../../terms/flag/local-flag/README.md) before a child word. Both strategies give the same result: a target command and the words that remain.
 
 ```mermaid
 flowchart TD
@@ -99,7 +101,13 @@ flowchart TD
     C -->|"none of these"| N["unknown command error, no suggestion"]
 ```
 
-**From the target command to the main action.** When dispatch finds the target command, the target command starts its own steps. If the command is deprecated, it shows a warning first. Then it adds the help flag and the version flag, and parses the other words. If the user asks for help or for the version, the command shows that text and stops. If the command is not runnable, it shows its help and stops. Otherwise, it checks the positional arguments and starts the run sequence, which [Lifecycle Hooks](./lifecycle-hooks/README.md) describes.
+**From the target command to the main action.** When dispatch finds the target command, the target command starts its own steps:
+
+1. If the command is deprecated, it shows a warning.
+2. It adds the help flag and the version flag, and parses the other words.
+3. If the user asks for help or for the version, it shows that text and stops.
+4. If the command is not runnable, it shows its help and stops.
+5. Otherwise, it starts the [run sequence](../../terms/run-sequence/README.md), which [Lifecycle Hooks](./lifecycle-hooks/README.md) describes.
 
 ```mermaid
 flowchart LR
@@ -107,15 +115,20 @@ flowchart LR
     into flags and positional arguments"]
     P --> H{"Help or version requested, or not runnable?"}
     H -->|"yes"| SHOW["show help or version, stop"]
-    H -->|"no"| V["check the positional arguments"]
-    V --> RUN["run sequence"]
+    H -->|"no"| RUN["run sequence"]
     RUN --> ERR{"Error?"}
     ERR -->|"yes"| REPORT["show the error and the usage text"]
     ERR -->|"no"| DONE["done"]
 ```
 
-**Errors.** All errors go back to the top of the execution. If an error comes from a help request, the framework shows the help and reports no error. For other errors, the framework shows the error message with a prefix, and then it shows the usage text. The author can silence the error message, the usage text, or both. If the author silences them on the root command, the silence applies to all commands.
+**Errors.** All errors go back to the top of the execution. The framework treats them in three ways:
+
+- If the error comes from a help request, the framework shows the help and reports no error.
+- If dispatch fails, the framework shows the error and one line that tells the user to ask for help. It does not show the usage text.
+- For other errors, the framework shows the error message with a prefix, and then the usage text of the target command.
+
+The author can silence the error message, the usage text, or both. If the author silences them on the root command, the silence applies to all commands.
 
 ## Conclusion
 
-Dispatch connects the flat list of words from the shell to the structured tree of Cobra. The dispatcher goes down the tree when a child name matches, and it skips flags and flag values. When a word is wrong, the framework suggests a near name. When the dispatcher finds the target command, the framework checks the positional arguments and runs the command. To see the steps of the run, read [Lifecycle Hooks](./lifecycle-hooks/README.md). To see the flags that the dispatcher must skip, read [Flag Handling](../flag-handling/README.md).
+Dispatch connects the flat list of words from the shell to the structured tree of Cobra. The dispatcher goes down the tree when a child name matches, and it skips flags and flag values. When a word is wrong, the framework suggests a near name. When the dispatcher finds the target command, the framework parses the flags and starts the run sequence. To see the steps of the run, read [Lifecycle Hooks](./lifecycle-hooks/README.md). To see the flags that the dispatcher must skip, read [Flag Handling](../flag-handling/README.md).

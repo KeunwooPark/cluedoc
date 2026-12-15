@@ -1,6 +1,5 @@
 ---
 title: Positional Arguments
-repo: tj/commander.js
 sources:
   - lib/argument.js
   - lib/command.js
@@ -18,7 +17,7 @@ flowchart LR
 
 ## Abstract
 
-Positional arguments are the operands that a command uses after the parse loop removes the options. Examples are file names, targets, and values for a verb. This paper tells how a command declares its argument slots. It also tells how Commander fills required, optional, and variadic slots from the operands. Each argument can have a custom parser or a choice list, as an option can.
+Positional arguments are the declared slots that a [command](../../terms/command/README.md) fills with its [operands](../../terms/operand/README.md). Examples are file names, targets, and values for a verb. This paper tells how a command declares its argument slots. It also tells how Commander fills required, optional, and variadic slots from the operands. Each argument can have a [custom parser](../../terms/custom-parser/README.md) or a choice list, as an option can.
 
 ## Introduction
 
@@ -31,8 +30,9 @@ The reader must know one difference. Commander finds an option by its name, and 
 - Parent: [Commander.js](../../README.md) — the place of the operands in the full flow.
 - The parse loop that keeps the operands: [Option Parsing](../option-parsing/README.md).
 - The same custom parser and choice list for options: [Value Sources](../option-parsing/value-resolution/README.md).
-- The action handler that gets the arguments: [Action Lifecycle](../command-model/action-lifecycle/README.md).
+- The [action handler](../../terms/action-handler/README.md) that gets the arguments: [Action Lifecycle](../command-model/action-lifecycle/README.md).
 - The messages for too few or too many operands: [Error Handling](../error-handling/README.md).
+- The arguments section and the usage line of the help screen: [Help Generation](../help-generation/README.md).
 
 ## Description
 
@@ -51,7 +51,10 @@ flowchart TD
     A --> V["variadic slot<br/>collects all other operands into a list"]
 ```
 
-A variadic slot takes all other operands. Thus, it is correct only as the last slot.
+Commander checks two rules when the author declares an argument:
+
+- A variadic slot takes all other operands. Thus, it must be the last slot. Commander rejects an argument after a variadic slot.
+- A required slot always gets a word, thus its default value is never used. Commander rejects a default value on a required slot, unless the slot also has a custom parser.
 
 **Commander fills the slots from left to right.** After the parse loop removes the options, Commander matches the operands to the slots in order. Each slot that is not variadic takes one word. A variadic slot at the end takes all other words. If no word is available for a slot, the slot uses its default value. If a variadic slot gets no words and has no default value, its value is an empty list.
 
@@ -69,7 +72,9 @@ flowchart TD
     PARSE --> NEXT
 ```
 
-**Custom parsers and choice lists operate as for options.** An argument can have a custom parser that changes its raw text into a different value. For a variadic slot, the custom parser runs on each word in sequence. Each run gets the result of the previous run, and the first run gets the default value. Thus, the parser makes one result from all words. An argument can also have a choice list of permitted values. If a word is not in the list, Commander reports an invalid value error. Commander does not run the custom parser on a default value.
+**Custom parsers and choice lists operate as for options.** An argument can have a custom parser that changes its raw text into a different value. For a variadic slot, the custom parser runs on each word in sequence. Each run gets the result of the previous run, and the first run gets the default value. Thus, the parser makes one result from all words.
+
+An argument can also have a choice list of permitted values. If a word is not in the list, Commander reports an invalid value error. Commander does not run the custom parser on a default value.
 
 **Commander checks the count first.** Before Commander fills the slots, it counts the operands. The checks are as follows:
 
@@ -77,7 +82,7 @@ flowchart TD
 - If there are more operands than slots, Commander reports a "too many arguments" error. This check does not apply when the last slot is variadic.
 - An author can permit extra operands. Then Commander does not report the second error.
 
-Thus, when the action handler runs, each required argument has a value. Commander does these steps also when a command has no action handler.
+Thus, when the action handler runs, each required argument has a value. Commander also fills the slots for a command without an action handler, if the command has no [subcommands](../../terms/command/subcommand/README.md). Then the program reads the arguments after the parse.
 
 ```mermaid
 flowchart LR

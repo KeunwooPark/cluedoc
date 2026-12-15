@@ -1,6 +1,5 @@
 ---
 title: Error Handling
-repo: tj/commander.js
 sources:
   - lib/error.js
   - lib/suggestSimilar.js
@@ -24,9 +23,11 @@ Error handling is how Commander rejects an incorrect command line. Commander wri
 
 ## Introduction
 
-Users make mistakes. They forget a necessary value, give an unknown option, or use the name of a command that does not exist. They can also give a value that is not in the permitted list. A tool must not answer these mistakes with a stack trace or with incorrect behavior. Good error handling changes each mistake into a short message. If possible, it also tells the user what they possibly meant.
+Users make mistakes. They forget a necessary value, give an unknown option, or use the name of a [command](../../terms/command/README.md) that does not exist. They can also give a value that is not in the permitted list. A tool must not answer these mistakes with a stack trace or with incorrect behavior. Good error handling changes each mistake into a short message. If possible, it also tells the user what they possibly meant.
 
-The reader must know two ideas. First, each error is an *error object* with an error code and an exit code. Thus, scripts and other programs can examine the error, and they do not have to read the text. Second, an author can change the exit path. By default, Commander writes the message and exits. But a program can get each error object and make its own decision. This makes the framework easy to test and easy to put inside other programs.
+The reader must know two ideas. First, each error is an *error object* with an error code and an exit code. Thus, scripts and other programs can examine the error, and they do not have to read the text.
+
+Second, an author can change the exit path. By default, Commander writes the message and exits. But a program can get each error object and make its own decision. This makes the framework easy to test and easy to put inside other programs.
 
 ## Related Work
 
@@ -53,9 +54,13 @@ flowchart TD
     F --> I["invalid value"]
 ```
 
-The invalid value error is special. A custom parser or a choice list sends this error when it rejects a value. Commander catches the error and adds the name of the option or argument to the message. Thus, the user sees a clear message and not an exception from deep in the code. The exit code for all these errors is 1, unless the error gives a different code.
+The invalid value error is special. A [custom parser](../../terms/custom-parser/README.md) or a choice list sends this error when it rejects a value. Commander catches the error and adds the name of the option or argument to the message. Thus, the user sees a clear message and not an exception from deep in the code. The exit code for all these errors is 1, unless the error gives a different code.
+
+The program can also report its own errors. It gives a message and, as an option, an error code and an exit code. Then Commander sends the error to the same exit path as its own errors.
 
 The same exit path also handles normal exits. When the program shows the help screen or the version number, it also uses this path. These exits have their own codes, and their exit code is usually 0.
+
+**One error has priority over another.** Commander does not report an unknown option immediately. Some commands have [subcommands](../../terms/command/subcommand/README.md) but no [action handler](../../terms/action-handler/README.md). For such a command, Commander first examines the [operands](../../terms/operand/README.md). If the first operand is not the name of a subcommand, the unknown command error has priority. Thus, the user sees the more useful message.
 
 **Suggestions for spelling mistakes.** If an unknown option or command is near a known name, Commander adds a suggestion. It measures the *edit distance* between the incorrect word and each known name. The edit distance counts these changes:
 
@@ -78,7 +83,7 @@ flowchart TD
 
 If more than one name has the smallest distance, Commander shows all of them in alphabetical order. The known names come from different places for each type of error:
 
-- For an unknown option, Commander suggests only for long options. It collects the visible long options of the command and of its ancestors. It stops at an ancestor that uses positional options.
+- For an unknown option, Commander suggests only for long options. It collects the visible long options of the command and of its ancestors. It stops before an ancestor that uses positional options.
 - For an unknown command, Commander collects the visible subcommands of the current command. It also collects the first alias of each subcommand.
 
 An author can turn off suggestions.

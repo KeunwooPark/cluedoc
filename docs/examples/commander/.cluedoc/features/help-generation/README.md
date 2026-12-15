@@ -1,6 +1,5 @@
 ---
 title: Help Generation
-repo: tj/commander.js
 sources:
   - lib/help.js
   - lib/command.js
@@ -25,11 +24,11 @@ flowchart TD
 
 ## Abstract
 
-Help generation makes the help screen that a program shows when the user asks for it. The program can also show it when it rejects a command line. The author does not write the help screen. Commander makes it from the same declarations that the parse loop uses. The screen has a usage line and lists of arguments, options, global options, and subcommands. Because Commander reads the live declarations, the help screen always agrees with the program.
+Help generation makes the help screen that a program shows when the user asks for it. The program can also show it when it rejects a command line. The author does not write the help screen. Commander makes it from the same declarations that the parse loop uses. The screen has a usage line and lists of arguments, options, global options, and [subcommands](../../terms/command/subcommand/README.md). Because Commander reads the live declarations, the help screen always agrees with the program.
 
 ## Introduction
 
-A command line tool must be able to tell the user how to use it. Help text that the author writes by hand is difficult to keep correct. If an author adds an option and forgets the help text, the help text becomes incorrect. Commander solves this problem because it makes the help screen from the declarations of the command. Thus, when an author adds an option, the help screen shows it immediately.
+A command line tool must be able to tell the user how to use it. Help text that the author writes by hand is difficult to keep correct. If an author adds an option and forgets the help text, the help text becomes incorrect. Commander solves this problem because it makes the help screen from the declarations of the [command](../../terms/command/README.md). Thus, when an author adds an option, the help screen shows it immediately.
 
 The reader must think of help as a *rendering pass* over the declarations. The pass has these steps:
 
@@ -45,6 +44,7 @@ An author can change each step, but the default result is a clear, usual help sc
 
 - Parent: [Commander.js](../../README.md) — help as one of the support capabilities.
 - The declarations that help reads: [Option Parsing](../option-parsing/README.md) and [Positional Arguments](../positional-arguments/README.md).
+- The default value, preset value, and environment variable of an option: [Value Sources](../option-parsing/value-resolution/README.md).
 - The tree that gives the list of subcommands: [Command Model](../command-model/README.md).
 - The help screen as a part of an error: [Error Handling](../error-handling/README.md).
 
@@ -57,6 +57,8 @@ An author can change each step, but the default result is a clear, usual help sc
 - The global options, which are the options of the ancestors. This section shows only if the author turns it on.
 - The subcommands, plus the built-in help command if the command has one.
 
+By default, a command has the built-in help command when it has subcommands but no [action handler](../../terms/action-handler/README.md). A subcommand of the author with the name "help" also stops it. The author can turn the help command on or off.
+
 The pass does not show items that the author marks as hidden. The pass changes each item into two text values: a *term* and a *description*. The term tells how to write the item. The description tells what the item does.
 
 ```mermaid
@@ -68,7 +70,7 @@ flowchart LR
     DESC --> PAIR
 ```
 
-The description of an option can also show extra data in parentheses. This data can include the choice list, the default value, the preset value, and the environment variable. The description of an argument can show its choice list and its default value. In the commands section, a subcommand shows its short summary if it has one.
+The description of an option can also show extra data in parentheses. This data can include the choice list, the default value, the preset value, and the environment variable. The description of an argument can show its choice list and its default value. In the commands section, a subcommand shows its short summary if it has one. If not, it shows its full description.
 
 **The usage line.** The first line of the screen is a summary of the full command line. It shows the names of the ancestors and the command, plus the first alias. Then it shows a mark for options and a mark for subcommands. Then it shows the declared arguments in order, with angle brackets or square brackets. Thus, the reader sees the full form of the command before the details. An author can replace the usage text.
 
@@ -91,7 +93,9 @@ These rules control the width:
 - If less than 40 columns are available for descriptions, the pass does not wrap the text.
 - If a description has its own indented lines, the pass does not wrap it.
 
-**Groups, sort order, and style.** An author can put options or subcommands into named groups. Each group shows under its own heading. The author can sort the items in a section, or keep the order of the declarations. A separate style layer can add color or emphasis to each part of the screen. This layer does not change the layout. The pass measures the width without the color codes, thus the columns stay aligned. If the output does not support color, Commander removes the color codes. The usual color settings in environment variables also apply. An author can also add text before or after the screen.
+**Groups and sort order.** An author can put options or subcommands into named groups. Each group shows under its own heading. A command can also set a default heading for the options or subcommands that the author adds to it later. The author can sort the items in a section, or keep the order of the declarations.
+
+**Style and extra text.** A separate style layer can add color or emphasis to each part of the screen. This layer does not change the layout. The pass measures the width without the color codes, thus the columns stay aligned. If the output does not support color, Commander removes the color codes. The usual color settings in environment variables also apply. An author can also add text before or after the screen, for one command or for a command and all its subcommands.
 
 **Three ways to show the help screen.** The table shows when the help screen appears and how the program exits.
 

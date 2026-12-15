@@ -41,7 +41,7 @@ Cluedoc is an Agent Skill, so it runs through your coding agent rather than as a
 
 > /cluedoc init
 
-`init` does two things: it writes a shallow starter tree — a root paper plus one paper per top-level feature — so you begin with a real skeleton instead of an empty folder, and it wires a short sync-trigger block into your repo's agent-instructions file (`AGENTS.md`, or whichever your agent already uses) so future sessions are reminded to keep the docs in sync. To bootstrap without touching those files, run the skill plainly instead:
+`init` does two things: it writes a shallow starter tree — a root paper, one paper per top-level feature, and entries for the few project terms those papers depend on — so you begin with a real skeleton instead of an empty folder, and it wires a short sync-trigger block into your repo's agent-instructions file (`AGENTS.md`, or whichever your agent already uses) so future sessions are reminded to keep the docs in sync. To bootstrap without touching those files, run the skill plainly instead:
 
 > /cluedoc
 
@@ -88,7 +88,7 @@ Owning the agent also bounds it. It has six tools — read a file, list files, s
 
 ### Starting from nothing
 
-Run it on a repository with no `.cluedoc/` and it bootstraps instead of syncing: a root paper plus one per top-level feature, the same shallow starter tree `/cluedoc init` writes.
+Run it on a repository with no `.cluedoc/` and it bootstraps instead of syncing: a root paper, one paper per top-level feature, and the first term entries, the same shallow starter tree `/cluedoc init` writes.
 
 It stops there. `init`'s second job wires a sync-trigger block into your `AGENTS.md`, and that is a different kind of edit from a generated paper — the argument for letting a bot commit papers unasked is that papers are *derived*, and an agent-instructions file is not. Run `/cluedoc init` locally for that, or pass `bootstrap: full` if you would rather the action did it.
 
@@ -146,7 +146,7 @@ On a self-hosted runner, one more: the engine is a dependency-free Node program,
 
 ## How it compares
 
-Cluedoc's closest relative is the [LLM-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern, where an LLM incrementally builds and maintains a persistent, interlinked wiki instead of re-reading raw sources at query time. Cluedoc is that pattern specialized for source code: it is driven by code changes rather than a curated corpus, prescribes one shape (a capability tree, one paper per feature, the six-section academic form), and stays in the loop as the agent edits code. It differs from tools like [DeepWiki-Open](https://github.com/AsyncFuncAI/deepwiki-open), whose wiki lives in an external app backed by a vector index that you host and regenerate on demand: Cluedoc's papers are plain Markdown under `.cluedoc/`, versioned with the code, with no server and no vector store. And unlike classic generators (Doxygen, Sphinx, JSDoc) that describe symbols one entry per function, Cluedoc explains features, one paper per capability, in language a designer would recognize.
+Cluedoc's closest relative is the [LLM-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern, where an LLM incrementally builds and maintains a persistent, interlinked wiki instead of re-reading raw sources at query time. Cluedoc is that pattern specialized for source code: it is driven by code changes rather than a curated corpus, prescribes one shape (a capability tree with one paper per feature, a term tree that defines the project's vocabulary, the six-section academic form), and stays in the loop as the agent edits code. It differs from tools like [DeepWiki-Open](https://github.com/AsyncFuncAI/deepwiki-open), whose wiki lives in an external app backed by a vector index that you host and regenerate on demand: Cluedoc's papers are plain Markdown under `.cluedoc/`, versioned with the code, with no server and no vector store. And unlike classic generators (Doxygen, Sphinx, JSDoc) that describe symbols one entry per function, Cluedoc explains features, one paper per capability, in language a designer would recognize.
 
 ## License
 

@@ -6,6 +6,8 @@ sources:
   - src/flask/app.py
   - src/flask/sansio/app.py
   - src/flask/sansio/scaffold.py
+  - src/flask/ctx.py
+  - src/flask/globals.py
   - src/flask/templating.py
   - src/flask/cli.py
 ---
@@ -31,7 +33,7 @@ Flask is a small framework for web applications and web APIs in Python. Its cent
 
 A web server gives each request to the application in a low-level form. The request is a set of environment values. The application must send back a status, headers, and a body of bytes. Flask changes this low-level form into a simple form for the application author. The author writes a function and returns a string or some data. Flask does the route lookup, the dispatch, the error handling, and the cleanup.
 
-The main design idea of Flask is the context. While Flask handles a request, it makes some objects available through context proxies. These objects are the current application, the current request, the session, and a shared namespace. Your code can use these objects without a parameter in each function call. Each request has its own context, thus the context proxies stay correct when many requests run at the same time.
+The main design idea of Flask is the [context](./terms/context/README.md). While Flask handles a request, it makes some objects available through [context proxies](./terms/context-proxy/README.md). These objects are the current application, the current request, the session, and a shared namespace. Your code can use these objects without a parameter in each function call. Each request has its own context, thus the context proxies stay correct when many requests run at the same time.
 
 ## Related Work
 
@@ -44,9 +46,11 @@ This is the root paper. The child papers describe the main features of Flask:
 - [Sessions and Secure Cookies](./features/sessions-and-secure-cookies/README.md) — This paper describes how Flask keeps visitor data between requests.
 - [Configuration](./features/configuration/README.md) — This paper describes how Flask loads and keeps the settings of an application.
 
+The [term index](./terms/README.md) defines the words that have a specific meaning in Flask, such as the context and the [endpoint](./terms/endpoint/README.md).
+
 ## Description
 
-Flask has two phases: the setup phase and the serving phase. In the setup phase, you create the application object one time. Then you register routes, hooks, error handlers, settings, and blueprints on it. In the serving phase, a web server gives each request to the application object. The application object sends the request through the request pipeline and returns a response.
+Flask has two phases: the setup phase and the serving phase. In the setup phase, you create the application object one time. Then you register routes, [hooks](./terms/hook/README.md), error handlers, settings, and blueprints on it. In the serving phase, a web server gives each request to the application object. The application object sends the request through the request pipeline and returns a response.
 
 ```mermaid
 flowchart LR
@@ -73,12 +77,14 @@ The table shows the phase in which each main feature does its work.
 |---|---|---|
 | Application and Request Lifecycle | Collects hooks and error handlers | Runs the request pipeline |
 | Routing and URL Building | Adds URL rules to the route table | Matches each request and builds URLs |
-| The Context System | Gives an application context to setup code, if necessary | Pushes and pops one context for each request |
+| The Context System | Gives an [application context](./terms/context/application-context/README.md) to setup code, if necessary | Pushes and pops one [request context](./terms/context/request-context/README.md) for each request |
 | Blueprints | Adds module setup to the application | Scopes hooks and error handlers to a module |
 | Sessions and Secure Cookies | Not used | Opens and saves the session |
 | Configuration | Loads the settings | Gives settings to all features |
 
-Flask also includes two smaller integrations. The first integration is a template engine. View functions use it to make HTML pages from templates. The second integration is a command-line tool. Developers use it to run the application and to do maintenance tasks. Both integrations use the same application object and the same context.
+Flask also includes two smaller integrations. The first integration is a template engine. View functions use it to make HTML pages from templates. The second integration is a command-line tool. Developers use it to run the application and to do maintenance tasks.
+
+Both integrations use the same application object. The command-line tool pushes an application context for each command. Thus both integrations can use the same context proxies.
 
 ```mermaid
 mindmap

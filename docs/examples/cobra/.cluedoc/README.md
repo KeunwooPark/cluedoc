@@ -7,6 +7,7 @@ sources:
   - args.go
   - flag_groups.go
   - completions.go
+  - doc/
 ---
 
 ```mermaid
@@ -29,7 +30,7 @@ Cobra is a framework for command-line programs that have many named commands. Th
 
 All command-line programs must do the same basic tasks. A program gets a flat list of words from the shell. It must separate the flags from the positional arguments and select the correct action. If the user makes a mistake, the program must show a clear message. The program must also show documentation when the user asks for it.
 
-If each program does these tasks with its own code, the work is repeated and errors are frequent. Also, the programs operate in different ways, and the user must learn each program again. Cobra gives one standard shape for this type of program: the *command tree*. In a command tree, the program is a root command, and each command can have subcommands. Cobra supplies the dispatcher, the checks, the help, and the shell completion. The author writes only the main action of each command.
+If each program does these tasks with its own code, the work is repeated and errors are frequent. Also, the programs operate in different ways, and the user must learn each program again. Cobra gives one standard shape for this type of program: the *command tree*. In a command tree, the program is a [root command](./terms/root-command/README.md), and each command can have subcommands. Cobra supplies the dispatcher, the checks, the help, and the shell completion. The author writes only the main action of each command.
 
 ## Related Work
 
@@ -42,6 +43,8 @@ This root paper is the parent of all the other papers. The papers that follow de
 - [Argument Validation](./features/argument-validation/README.md) shows the rules for positional arguments.
 - [Help & Usage](./features/help-and-usage/README.md) shows the documentation that the framework makes.
 - [Shell Completion](./features/shell-completion/README.md) shows how the shell completes words when the user pushes the tab key.
+
+The [Terms](./terms/README.md) index defines the words that these papers use with a specific meaning, for example the scopes of a flag.
 
 ## Description
 
@@ -70,13 +73,13 @@ flowchart LR
 
 **The command tree.** The structure of a program is a tree of commands. The root command is the program. Each command below the root can have subcommands, to the depth that the design needs. [Command Tree](./features/command-tree/README.md) describes this structure.
 
-**Dispatch.** When the program starts, the dispatcher walks the tree with the words that the user typed. It finds the deepest command that matches the words. This command is the *target command*, and the other words go to it. If a word is almost the name of a command, the framework shows a "did you mean" suggestion. [Execution & Dispatch](./features/execution-and-dispatch/README.md) describes dispatch. Its child paper, [Lifecycle Hooks](./features/execution-and-dispatch/lifecycle-hooks/README.md), describes the *run sequence* around the main action.
+**Dispatch.** When the program starts, the dispatcher walks the tree with the words that the user typed. It finds the deepest command that matches the words. This command is the [target command](./terms/target-command/README.md), and the other words go to it. Then the target command runs its [run sequence](./terms/run-sequence/README.md): checks and hooks around the main action. [Execution & Dispatch](./features/execution-and-dispatch/README.md) and its child paper, [Lifecycle Hooks](./features/execution-and-dispatch/lifecycle-hooks/README.md), describe these steps.
 
-**Flags.** A flag is a named option, for example a switch for more output. A *local flag* belongs to one command. A *persistent flag* applies to its command and to all the commands below it. The framework parses the flags and checks the required flags. It also checks *flag groups*, which are rules about which flags can occur together. [Flag Handling](./features/flag-handling/README.md) describes flags.
+**Flags.** A [flag](./terms/flag/README.md) is a named option, for example a switch for more output. A [local flag](./terms/flag/local-flag/README.md) belongs to one command. A [persistent flag](./terms/flag/persistent-flag/README.md) applies to its command and to all the commands below it. The framework parses the flags and checks the required flags. It also checks *flag groups*, which are rules about which flags can occur together. [Flag Handling](./features/flag-handling/README.md) describes flags.
 
 **Positional arguments.** After the framework removes the flags, the words that remain are the positional arguments. A command can have an *argument rule* that sets the number of arguments and the permitted values. If the arguments do not obey the rule, the framework stops before the main action. [Argument Validation](./features/argument-validation/README.md) describes these rules.
 
-**Help and usage.** Each command has a name, descriptions, and a list of flags. Thus, the framework can make help text and usage text automatically. A help flag and a help command make this text available at all levels of the tree. [Help & Usage](./features/help-and-usage/README.md) describes this documentation.
+**Help and usage.** Each command has a name, descriptions, and a list of flags. Thus, the framework can make help text and usage text automatically. A help flag and a help command make this text available at all levels of the tree. A separate generator also writes the tree to manual pages and other document formats. [Help & Usage](./features/help-and-usage/README.md) describes this documentation.
 
 **Shell completion.** The same data about the tree also gives shell completion. The framework makes a completion script for each of four shells. Then the program itself answers each completion request from the script. [Shell Completion](./features/shell-completion/README.md) describes this capability.
 

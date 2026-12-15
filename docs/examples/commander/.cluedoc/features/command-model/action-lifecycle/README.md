@@ -1,6 +1,5 @@
 ---
 title: Action Lifecycle
-repo: tj/commander.js
 sources:
   - lib/command.js
 ---
@@ -20,15 +19,15 @@ sequenceDiagram
 
 ## Abstract
 
-The action lifecycle starts after Commander selects the command that runs. It is a fixed sequence of hooks around the action handler of that command. The action handler gets the final arguments and option values. Any step in the sequence can be asynchronous, but the order of the steps does not change. In this part of the framework, the declarations become a real run.
+The action lifecycle starts after Commander selects the [command](../../../terms/command/README.md) that runs. It is a fixed sequence of [hooks](../../../terms/hook/README.md) around the [action handler](../../../terms/action-handler/README.md) of that command. The action handler gets the final arguments and option values. Any step in the sequence can be asynchronous, but the order of the steps does not change. In this part of the framework, the declarations become a real run.
 
 ## Introduction
 
-The selection of a command is only half of the work, because the command must then do its task. Real programs must also do other tasks around the main task. For example, a program can open a connection before the action and close it after the action. If each command does these tasks itself, the code repeats and becomes difficult to maintain.
+The selection of a command is only half of the work, because the command must then do its task. Real programs must also do other tasks around the main task. For example, a program can open a connection before the action handler and close it after the action handler. If each command does these tasks itself, the code repeats and becomes difficult to maintain.
 
 The lifecycle solves this problem with fixed points around the run of a command. Authors attach hooks to these points. The reader must know two ideas:
 
-- There are three named points: before a subcommand, before the action, and after the action.
+- There are three named points: before a [subcommand](../../../terms/command/subcommand/README.md), before the action handler, and after the action handler.
 - The sequence keeps its order when steps are asynchronous. Commander runs the steps one after the other until a step returns a promise. Then it attaches all other steps to the promise chain.
 
 ## Related Work
@@ -42,7 +41,7 @@ The lifecycle solves this problem with fixed points around the run of a command.
 
 **The action handler is the end point.** A command can have one action handler. This handler is the code that the author wants to run. The handler gets three groups of values, in this order:
 
-1. One value for each declared argument, after the custom parsers and the variadic collection.
+1. One value for each declared argument, after the [custom parsers](../../../terms/custom-parser/README.md) and the variadic collection.
 2. One object that holds the option values of the command.
 3. The command itself.
 
@@ -52,11 +51,11 @@ Thus, a handler can get the level of detail that it needs. In an older mode, the
 
 | Hook point | When it runs | Where Commander finds the hooks |
 |---|---|---|
-| Pre-subcommand | When a parent dispatches to a child | Only on the parent that dispatches |
+| Pre-subcommand | When a parent dispatches to a subcommand | Only on the parent that dispatches |
 | Pre-action | Immediately before the action handler | On the command and on all its ancestors |
 | Post-action | After the action handler ends | On the command and on all its ancestors |
 
-Each hook gets two commands: the command that has the hook and the command that runs. Thus, a hook near the root can see which subcommand runs.
+Each pre-action or post-action hook gets two commands: the command that has the hook and the command that runs. Thus, a hook on the [root command](../../../terms/command/root-command/README.md) can see which subcommand runs. A pre-subcommand hook gets the parent and the subcommand that it dispatches to. Commander runs the pre-action and post-action hooks only for a command that has an action handler.
 
 ```mermaid
 flowchart TD
@@ -66,7 +65,7 @@ flowchart TD
     LEG --> POST["post-action hooks<br/>root last"]
 ```
 
-**The order of the hooks is like a set of brackets.** Commander collects the pre-action hooks from the root down to the command. Thus, a hook on the root runs first. For the post-action hooks, Commander uses the opposite order. Thus, a hook on the root runs last. Because of this order, the setup and the cleanup steps nest correctly.
+**The order of the hooks is like a set of brackets.** Commander collects the pre-action hooks from the root command down. Thus, a hook on the root command runs first. For the post-action hooks, Commander uses the opposite order. Thus, a hook on the root command runs last. Because of this order, the setup and the cleanup steps nest correctly.
 
 **Asynchronous steps keep the order.** Commander uses one rule for each step: a hook, the action handler, or the legacy event. The rule is as follows:
 
@@ -85,7 +84,7 @@ flowchart LR
 
 If all steps are synchronous, the full run is synchronous. If one step is asynchronous, the run becomes one promise chain with the correct order. The order of the steps stays the same, and only the time changes. If an action handler is asynchronous, the program must use the asynchronous parse. The synchronous parse does not wait for the promise.
 
-**Legacy events stay available.** After the action handler, a command also sends an event to its parent. This event keeps an older style of listener available. New code uses hooks and action handlers. The event stays so that old programs continue to operate.
+**Legacy events stay available.** After the action handler, a subcommand also sends an event to its parent. This event keeps an older style of listener available. New code uses hooks and action handlers. The event stays so that old programs continue to operate.
 
 ## Conclusion
 
