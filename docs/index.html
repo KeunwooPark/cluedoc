@@ -104,8 +104,11 @@ flowchart TD
     ROOT --> CT["Capability tree&lt;br/&gt;one paper per feature"]
     ROOT --> PS["Progressive sync&lt;br/&gt;driven by code changes"]
     ROOT --> CG["Citation graph&lt;br/&gt;papers cite papers"]
+    ROOT --> TT["Term tree&lt;br/&gt;one entry per project term"]
     ROOT --> RG["Reading guide&lt;br/&gt;points you at the right papers"]
     PS -. maintains .-> CT
+    PS -. maintains .-> TT
+    CT -. uses terms from .-> TT
     CG -. links .-> CT
     RG -. walks .-> CG
       </div>
@@ -149,7 +152,8 @@ flowchart TD
       that pattern <span class="hl">specialized for source code</span>. Where LLM-wiki is domain-agnostic, leaving structure,
       format, and workflow to you, Cluedoc fixes them for a codebase: it is driven by code changes rather than a
       curated corpus, following callers and callees to revise the right papers; it prescribes one shape: a capability
-      tree, one paper per feature, the six-section academic form; and it stays in the loop, the same agent updating
+      tree with one paper per feature, a term tree that defines the project's vocabulary, the six-section academic
+      form; and it stays in the loop, the same agent updating
       docs as it edits code.
     </p>
     <p>
@@ -301,8 +305,8 @@ sources:
       <span class="cmd"><span class="prompt">$ </span>/cluedoc init</span>
     </div>
     <p>
-      <code>init</code> does two things. It writes a shallow starter tree (a root paper plus one paper per
-      top-level feature) so you begin with a real skeleton instead of an empty folder, and it wires a short
+      <code>init</code> does two things. It writes a shallow starter tree (a root paper, one paper per
+      top-level feature, and entries for the few project terms those papers depend on) so you begin with a real skeleton instead of an empty folder, and it wires a short
       sync-trigger block into your repo's agent-instructions file (<code>AGENTS.md</code>, or whichever your agent
       already uses) so future sessions are reminded to keep the docs in sync. To bootstrap without touching those
       files, run the skill plainly instead, with <code>/cluedoc</code>.

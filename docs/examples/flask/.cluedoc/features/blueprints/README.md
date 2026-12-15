@@ -1,11 +1,11 @@
 ---
 title: Blueprints
-repo: pallets/flask
 sources:
   - src/flask/blueprints.py
   - src/flask/sansio/blueprints.py
   - src/flask/sansio/scaffold.py
   - src/flask/sansio/app.py
+  - src/flask/templating.py
 ---
 
 ```mermaid
@@ -27,7 +27,7 @@ flowchart TD
 
 ## Abstract
 
-A blueprint is a module that holds one part of an application. It has the same setup methods as the application, for routes, hooks, error handlers, templates, and static files. But a blueprint is not an application, and it cannot serve requests alone. A blueprint keeps its setup for later. When you register the blueprint on an application, Flask applies the setup to that application. The registration can add a URL prefix, and the blueprint name becomes a prefix of each endpoint name.
+A blueprint is a module that holds one part of an application. It has the same setup methods as the application, for routes, [hooks](../../terms/hook/README.md), error handlers, templates, and static files. But a blueprint is not an application, and it cannot serve requests alone. A blueprint keeps its setup for later. When you register the blueprint on an application, Flask applies the setup to that application. The registration can add a URL prefix, and the blueprint name becomes a prefix of each [endpoint](../../terms/endpoint/README.md).
 
 ## Introduction
 
@@ -65,12 +65,15 @@ sequenceDiagram
     BP->>App: Add the static route, if a static folder exists
     BP->>App: Merge the tables under the blueprint name
     BP->>App: Run each deferred step with the setup state
+    BP->>App: Add the commands of the blueprint
     BP->>BP: Register the nested blueprints
 ```
 
+**Commands.** A blueprint can also have commands for the command-line tool. At registration, Flask adds them to the tool of the application. By default, the commands go into a group with the name of the blueprint.
+
 **The setup state.** At registration, Flask makes a setup state and gives it to each deferred step. The setup state holds the target application, the URL prefix, the subdomain, the registered name, and the URL default values. It also tells if this registration is the first registration of the blueprint. A once-only step runs only at the first registration. The blueprint uses once-only steps for its hooks and error handlers for the full application.
 
-**URL prefixes and endpoint names.** At registration, a blueprint can get a URL prefix. Flask adds the prefix to the start of each URL rule of the blueprint. Flask also adds the blueprint name and a dot to the start of each endpoint name. Thus two blueprints can each have a view function with the same name. For this reason, blueprint names and endpoint names in a blueprint cannot contain a dot.
+**URL prefixes and endpoints.** At registration, a blueprint can get a URL prefix. Flask adds the prefix to the start of each URL rule of the blueprint. Flask also adds the blueprint name and a dot to the start of each endpoint. Thus two blueprints can each have a view function with the same name. For this reason, blueprint names and the endpoints of a blueprint cannot contain a dot.
 
 ```mermaid
 flowchart LR

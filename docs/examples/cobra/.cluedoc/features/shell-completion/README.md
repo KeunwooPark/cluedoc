@@ -1,9 +1,9 @@
 ---
 title: Shell Completion
-repo: spf13/cobra
 sources:
   - completions.go
   - shell_completions.go
+  - flag_groups.go
   - bash_completions.go
   - bash_completionsV2.go
   - zsh_completions.go
@@ -26,7 +26,7 @@ sequenceDiagram
 
 ## Abstract
 
-With shell completion, the user pushes the tab key, and the shell completes the word. The shell can complete command names, flag names, flag values, and positional arguments. Cobra supplies two parts for this capability. It makes a *completion script* for each of four shells, and it answers the *completion requests* that the script sends to the program. The program itself finds the *candidates* with its own command tree. Thus, the candidates always agree with what the program can do, and they can include values that exist only at run time.
+With shell completion, the user pushes the tab key, and the shell completes the word. The shell can complete command names, [flag](../../terms/flag/README.md) names, flag values, and positional arguments. Cobra supplies two parts for this capability. It makes a *completion script* for each of four shells, and it answers the *completion requests* that the script sends to the program. The program itself finds the *candidates* with its own command tree. Thus, the candidates always agree with what the program can do, and they can include values that exist only at run time.
 
 ## Introduction
 
@@ -59,7 +59,7 @@ flowchart LR
 
 **The hidden request command.** The program answers completion requests through a hidden command. The framework adds this command only when the shell calls it. Thus, the command does not change the tree in a normal run. The command has two names: one name gives candidates with descriptions, and the other name gives candidates without descriptions. The command writes one candidate on each line, and the last line contains the directive as a number. The command writes debug messages to the error stream, and the script ignores them.
 
-**Selection of candidates.** When a completion request arrives, the engine finds the target command with the same walk as dispatch. Then it finds which type of word the user completes. If the user set the help flag or the version flag, the engine gives no candidates. The diagram shows the other cases.
+**Selection of candidates.** When a completion request arrives, the engine finds the [target command](../../terms/target-command/README.md) with the same walk as dispatch. Then it finds which type of word the user completes. If the user set the help flag or the version flag, the engine gives no candidates. The diagram shows the other cases.
 
 ```mermaid
 flowchart TD
@@ -68,7 +68,7 @@ flowchart TD
     or the completion function of the flag"]
     WHERE -->|"flag name"| FN["required flags first,
     then the other flags that are not set"]
-    WHERE -->|"other word"| OW["subcommand names,
+    WHERE -->|"other word"| OW["subcommand names, required flags,
     permitted values, or the
     completion function of the command"]
 ```
@@ -76,8 +76,8 @@ flowchart TD
 The list that follows gives the details of each case:
 
 - **Flag value.** The author can mark a flag so that the shell completes only files with given extensions or only directories. Otherwise, the engine calls the completion function that the author registered for the flag.
-- **Flag name.** If the command has required flags that are not set, the engine suggests only these flags. Otherwise, it suggests all flags that the user did not set. A flag that can occur many times stays in the list. Hidden flags and deprecated flags do not show.
-- **Other word.** If the user typed no positional argument and no local flag yet, the engine suggests the names of the visible subcommands. Then it adds the permitted values of the command, but only for the first positional argument. If the command has no list of permitted values, the engine calls the completion function of the command. This function can calculate candidates from the current state of the system.
+- **Flag name.** If the command has required flags that are not set, the engine suggests only these flags. Otherwise, it suggests all flags that the user did not set, from the flags that the command declares and from its [inherited flags](../../terms/flag/persistent-flag/inherited-flag/README.md). A flag that accepts many values stays in the list. Hidden flags and deprecated flags do not show.
+- **Other word.** The engine suggests the names of the visible subcommands, but only if the user typed no positional argument and no [local flag](../../terms/flag/local-flag/README.md) yet. With traverse children on, a local flag does not stop these names. The engine also suggests the required flags that are not set. Then it adds the permitted values of the command, but only for the first positional argument. If the command has no list of permitted values, the engine calls the completion function of the command. This function can calculate candidates from the current state of the system.
 
 **Directives.** With the candidates, the program returns a directive. A directive is a set of instructions for the shell:
 
@@ -93,9 +93,11 @@ The list that follows gives the details of each case:
 
 The author can set a different default directive on a command. That directive applies to the command and to the commands below it.
 
-**Descriptions and active help.** Some shells can show a description next to each candidate. For these shells, the engine adds the short description of the command or the usage text of the flag. The user can turn off descriptions with an environment variable. The engine can also add *active help*, which is a short message that helps the user while the user types. The shell shows these messages below the candidates. The user can turn off active help for one program or for all programs with an environment variable.
+**Descriptions.** Some shells can show a description next to each candidate. For these shells, the engine adds the short description of the command or the usage text of the flag. The author can turn off descriptions for the program. The user can turn them off with an environment variable.
 
-**The completion command and the four shells.** The framework adds a *completion command* to the root command. This command has one subcommand for each shell, and each subcommand writes the completion script. The framework adds the completion command only if the root command has other subcommands. Thus, a program with only a root command does not get a new subcommand. The author can hide the completion command, turn it off, or put it in a command group. Each subcommand also has a flag that removes the descriptions from the script.
+**Active help.** The engine can also add *active help*, which is a short message that helps the user while the user types. The shell shows these messages below the candidates. The user can turn off active help for one program or for all programs with an environment variable.
+
+**The completion command and the four shells.** The framework adds a *completion command* to the [root command](../../terms/root-command/README.md). This command has one subcommand for each shell, and each subcommand writes the completion script. If the root command has no other subcommands, the framework adds the completion command only when the user calls it. Thus, a program with only a root command does not get a new visible subcommand. The author can hide the completion command, turn it off, or put it in a command group. Each subcommand also has a flag that removes the descriptions from the script.
 
 ```mermaid
 flowchart LR

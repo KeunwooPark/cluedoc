@@ -1,11 +1,11 @@
 ---
 title: Sessions and Secure Cookies
-repo: pallets/flask
 sources:
   - src/flask/sessions.py
   - src/flask/json/tag.py
   - src/flask/ctx.py
   - src/flask/app.py
+  - src/flask/globals.py
 ---
 
 ```mermaid
@@ -40,13 +40,13 @@ All of this behavior is behind a session interface that you can replace. If an a
 ## Related Work
 
 - Parent: [Flask](../../README.md) — This paper gives the overview of the project.
-- [The Context System](../the-context-system/README.md) — This paper describes the context, which opens the session and gives it to your code.
+- [The Context System](../the-context-system/README.md) — This paper describes the push that opens the session, and how your code gets the session.
 - [Application and Request Lifecycle](../application-and-request-lifecycle/README.md) — This paper shows when Flask opens the session and when it saves the session.
 - [Configuration](../configuration/README.md) — This paper describes the settings for the secret key, the cookie, and the session lifetime.
 
 ## Description
 
-**The session acts as a dictionary.** For your code, the session is a mapping. You read values from it and write values to it. The session has two flags. The modified flag becomes true when your code changes the session. The accessed flag becomes true when your code gets the session through the request context. These flags control the cookie and the cache headers of the response.
+**The session acts as a dictionary.** For your code, the session is a mapping that it reads through a [context proxy](../../terms/context-proxy/README.md). You read values from it and write values to it. The session has two flags. The modified flag becomes true when your code changes the session. The accessed flag becomes true when your code gets the session through the [request context](../../terms/context/request-context/README.md). These flags control the cookie and the cache headers of the response.
 
 **Open the session.** Flask opens the session when it pushes the request context. This occurs before the route match, thus a custom URL converter can use the session. The session interface reads the session cookie from the request. Then it does these checks in this order:
 
@@ -72,12 +72,13 @@ sequenceDiagram
     SI->>Resp: Set or delete the cookie and update the Vary header
 ```
 
-**Save the session.** After the after-request hooks, Flask gives the session to the session interface. Flask does not save a null session. For other sessions, the save step does these checks:
+**Save the session.** After the after-request [hooks](../../terms/hook/README.md), Flask gives the session to the session interface. Flask does not save a null session. For other sessions, the save step does these checks:
 
-- If your code accessed the session, Flask adds the cookie to the Vary header. Thus caches keep separate copies for different visitors.
+- If your code accessed the session, Flask adds "Cookie" to the Vary header. Thus caches keep separate copies for different visitors.
 - If the session is empty and your code modified it, Flask deletes the cookie.
 - If the session has data, Flask sets a new cookie when the session was modified.
 - If the session is permanent and the refresh setting is on, Flask also sets a new cookie. This setting is on by default.
+- Each time Flask sets or deletes the cookie, it also adds "Cookie" to the Vary header.
 
 ```mermaid
 flowchart TD
@@ -86,10 +87,10 @@ flowchart TD
     A -->|"no"| E
     V --> E{"Empty?"}
     E -->|"yes"| M{"Modified?"}
-    M -->|"yes"| DEL["Delete the cookie"]
+    M -->|"yes"| DEL["Delete the cookie and update the Vary header"]
     M -->|"no"| DONE["Do nothing more"]
     E -->|"no"| S{"Modified, or permanent with refresh?"}
-    S -->|"yes"| WRITE["Sign and set a new cookie"]
+    S -->|"yes"| WRITE["Sign and set a new cookie, and update the Vary header"]
     S -->|"no"| DONE
 ```
 

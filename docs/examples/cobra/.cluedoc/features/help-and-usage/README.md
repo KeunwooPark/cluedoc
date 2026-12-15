@@ -1,9 +1,9 @@
 ---
 title: Help & Usage
-repo: spf13/cobra
 sources:
   - command.go
   - cobra.go
+  - doc/
 ---
 
 ```mermaid
@@ -20,7 +20,7 @@ flowchart TD
 
 ## Abstract
 
-Each command already has a name, descriptions, a list of flags, and a list of children. Thus, Cobra can make documentation from this data automatically.
+Each command already has a name, descriptions, a list of [flags](../../terms/flag/README.md), and a list of children. Thus, Cobra can make documentation from this data automatically.
 
 Cobra makes two related texts. The *usage text* is a summary that the framework shows after an input error. The *help page* is a longer text that the framework shows when the user asks for help. A help flag and a help command make the help page available at all levels of the tree. A version flag shows the version of the program. The framework makes all these texts from *templates*, and the author can replace each template.
 
@@ -34,12 +34,13 @@ Cobra uses this data as the only source of the help text. When the framework nee
 
 - Parent: [Cobra](../../README.md) gives the overview of the framework.
 - [Command Tree](../command-tree/README.md) supplies the list of children, the command groups, and the hidden commands.
-- [Flag Handling](../flag-handling/README.md) supplies the local flags and the inherited flags that help shows.
+- [Flag Handling](../flag-handling/README.md) supplies the declared flags and the inherited flags that help shows.
 - [Execution & Dispatch](../execution-and-dispatch/README.md) decides when to show the usage text after an error and when to show the help page.
+- [Shell Completion](../shell-completion/README.md) shows the short descriptions next to the candidates.
 
 ## Description
 
-**Two texts from one source.** The usage text and the help page come from the same data. The help page contains the long description of the command and then the full usage text. If the command has no long description, the help page uses the short description. The usage text contains the sections in the diagram that follows. The usage text shows each section only when it has content.
+**Two texts from one source.** The usage text and the help page come from the same data. The help page starts with the long description of the command, or with the short description if there is no long description. Then it contains the full usage text, but only if the command is runnable or has subcommands. The usage text contains the sections in the diagram that follows. The usage text shows each section only when it has content.
 
 ```
 Usage:
@@ -53,12 +54,14 @@ Available Commands:              <- visible children, with short descriptions
   start       Start the server      (or one section for each command group,
   stop        Stop the server        then "Additional Commands")
 
-Flags:                           <- local flags
+Flags:                           <- declared flags
 Global Flags:                    <- inherited flags
 Additional help topics:          <- help topics
 
 Use "app server [command] --help" for more information about a command.
 ```
+
+**The two sections of flags.** The "Flags" section shows each [local flag](../../terms/flag/local-flag/README.md) and each [persistent flag](../../terms/flag/persistent-flag/README.md) that the command declares. The "Global Flags" section shows each [inherited flag](../../terms/flag/persistent-flag/inherited-flag/README.md). Thus, one persistent flag shows under "Flags" on its own command and under "Global Flags" on each command below.
 
 **When the framework shows each text.** The framework shows the help page in three conditions:
 
@@ -78,7 +81,7 @@ flowchart TD
     E["error in the run of a command"] --> U["show the usage text of that command"]
 ```
 
-**The help flag and the help command.** The framework adds these two items automatically. Before a command runs, the framework adds a help flag to it, with the short name "h". The framework adds the help command to the root command before dispatch, but only if the root command has subcommands. With the help command, the user can ask for help about a different command by its path. The framework adds these items as late as possible. Thus, if the author defines a help flag or a help command, the framework uses the definition of the author.
+**The help flag and the help command.** The framework adds these two items automatically. Before a command runs, the framework adds a help flag to it, with the short name "h". The framework adds the help command to the [root command](../../terms/root-command/README.md) before dispatch, but only if the root command has subcommands. With the help command, the user can ask for help about a different command by its path. The framework adds these items as late as possible. Thus, if the author defines a help flag or a help command, the framework uses the definition of the author.
 
 **How the framework fills the template.** The framework does not read only one command. First, it merges the persistent flags of the ancestors into the flags of the command. Thus, help shows all flags that the command accepts. Then it uses the list of children and the command groups from the [Command Tree](../command-tree/README.md). It aligns the names in columns with the widths that the tree recorded. Help does not show hidden commands and deprecated commands, but these commands still operate.
 
@@ -102,6 +105,17 @@ flowchart TD
     replaces the help template"] --> C1["child uses it"]
     ROOT --> C2["child uses it"]
     C1 --> G1["grandchild uses it"]
+```
+
+**Documents for the full tree.** A separate generator writes the same data into document files. It can write manual pages, Markdown, reStructuredText, and YAML. It writes one document for each visible command, and it skips help topics. Each document names the parent and the visible children of its command. Except for YAML, each document ends with a line that tells that Cobra made it. The author can turn off this line.
+
+```mermaid
+flowchart LR
+    T["command tree"] --> GEN["document generator"]
+    GEN --> M["manual pages"]
+    GEN --> MD["Markdown"]
+    GEN --> RS["reStructuredText"]
+    GEN --> Y["YAML"]
 ```
 
 ## Conclusion

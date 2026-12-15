@@ -1,6 +1,5 @@
 ---
 title: Lifecycle Hooks
-repo: spf13/cobra
 sources:
   - command.go
   - cobra.go
@@ -15,13 +14,13 @@ flowchart LR
 
 ## Abstract
 
-When a command runs, its main action is only the middle part of a fixed sequence, the *run sequence*. Before and after the main action, Cobra calls optional *hooks* that the author writes. First, a persistent pre-run hook and a pre-run hook run. Then the main action runs. Last, a post-run hook and a persistent post-run hook run. Because the order is fixed, the author knows where to open resources, check conditions, and clean up.
+When a command runs, its main action is only the middle part of a fixed sequence, the [run sequence](../../../terms/run-sequence/README.md). Before and after the main action, Cobra calls optional *hooks* that the author writes. First, a persistent pre-run hook and a pre-run hook run. Then the main action runs. Last, a post-run hook and a persistent post-run hook run. Because the order is fixed, the author knows where to open resources, check conditions, and clean up.
 
 ## Introduction
 
 A real command usually does more than its main action. Before the main action, a program can connect to a database, read a configuration, or check credentials. After the main action, it can write buffered data or close files. Many commands of one branch need the same preparation. For example, all the commands below one parent can need the same connection. Other preparation is necessary for only one command.
 
-Cobra gives a set of named hooks that run in a fixed order around the main action. Some hooks are *persistent*: when the author defines a persistent hook on an ancestor, it applies to all commands below it. Other hooks are *local*: they apply to one command only. The order does not change, and the documentation of the framework states it. Thus, the author always knows when each hook runs.
+Cobra gives a set of named hooks that run in a fixed order around the main action. Some hooks are *persistent*: when the author defines a persistent hook on an ancestor, it can apply to all commands below it. Other hooks are *local*: they apply to one command only. The order does not change, and the documentation of the framework states it. Thus, the author always knows when each hook runs.
 
 ## Related Work
 
@@ -38,13 +37,13 @@ Cobra gives a set of named hooks that run in a fixed order around the main actio
 2. The framework checks the positional arguments.
 3. The persistent pre-run hook runs.
 4. The pre-run hook runs.
-5. The framework checks the required flags and the flag groups.
+5. The framework checks the required [flags](../../../terms/flag/README.md) and the flag groups.
 6. The main action runs.
 7. The post-run hook runs.
 8. The persistent post-run hook runs.
 9. The framework calls the *program-wide end functions*.
 
-All hooks get the same data: the target command and its positional arguments. Each hook is optional. If a command has no hooks, only the main action runs. The run sequence starts only for a runnable command. If the command has no main action, the framework shows its help instead.
+All hooks get the same data: the [target command](../../../terms/target-command/README.md) and its positional arguments. Each hook is optional. If a command has no hooks, only the main action runs. The run sequence starts only for a runnable command. If the command has no main action, the framework shows its help instead.
 
 ```mermaid
 flowchart TD
@@ -63,7 +62,9 @@ flowchart TD
     S4 --> F["program-wide end functions"]
 ```
 
-**Persistent hooks and local hooks.** A local hook belongs to one command, and it runs only when that command is the target command. A persistent hook applies to the full branch below the command that defines it. By default, the framework starts at the target command and goes up to the root. It uses the first persistent pre-run hook that it finds. It does the same for the persistent post-run hook. Thus, by default, only one persistent hook of each type runs, also when many ancestors define one.
+**Persistent hooks and local hooks.** A local hook belongs to one command, and it runs only when that command is the target command. A persistent hook applies to the full branch below the command that defines it. By default, the framework starts at the target command and goes up to the [root command](../../../terms/root-command/README.md). It uses the first persistent pre-run hook that it finds. It does the same for the persistent post-run hook. Thus, by default, only one persistent hook of each type runs, also when many ancestors define one.
+
+**Not the same as a [persistent flag](../../../terms/flag/persistent-flag/README.md).** A persistent flag also goes down a branch. But the persistent flags of all ancestors apply together. For hooks, only the nearest persistent hook runs by default.
 
 **Traverse run hooks.** The author can turn on *traverse run hooks* for the full program. Then all persistent hooks on the path run, not only the nearest one. The persistent pre-run hooks run from the root down to the target command. The persistent post-run hooks run from the target command up to the root.
 
@@ -90,7 +91,7 @@ sequenceDiagram
 
 **Where the framework checks occur.** The check of positional arguments occurs before the first hook. The checks of required flags and flag groups occur after the pre-run hook and before the main action. Thus, a pre-run hook can run first, but the framework still protects the main action. If the user did not set a required flag, the main action does not start.
 
-**Program-wide functions.** The author can also register functions for the full program. These functions do not belong to a node of the tree. The start functions run when any command starts its run, before the check of positional arguments. The end functions run when the run of that command ends. The end functions run also when a check or a hook fails. An author can use a start function, for example, to read a shared configuration.
+**Program-wide functions.** The author can also register functions for the full program. These functions do not belong to a node of the tree. The start functions run when the target command starts its run sequence, before the check of positional arguments. The end functions run when that run sequence ends. The end functions run also when a check or a hook fails. An author can use a start function, for example, to read a shared configuration.
 
 ## Conclusion
 

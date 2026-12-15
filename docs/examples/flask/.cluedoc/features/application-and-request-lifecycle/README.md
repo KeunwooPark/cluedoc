@@ -1,6 +1,5 @@
 ---
 title: Application and Request Lifecycle
-repo: pallets/flask
 sources:
   - src/flask/app.py
   - src/flask/sansio/app.py
@@ -31,13 +30,13 @@ sequenceDiagram
 
 ## Abstract
 
-This feature is the center of Flask. It has two parts: the application object and the request pipeline. The application object is a registry for all routes, hooks, and error handlers. When a request arrives, the application object sends it through a fixed sequence of steps. If an error occurs, a separate error path makes the response. In all cases, the cleanup steps run at the end.
+This feature is the center of Flask. It has two parts: the application object and the request pipeline. The application object is a registry for all routes, [hooks](../../terms/hook/README.md), and error handlers. When a request arrives, the application object pushes a [request context](../../terms/context/request-context/README.md) and sends the request through a fixed sequence of steps. If an error occurs, a separate error path makes the response. In all cases, the cleanup steps run at the end.
 
 ## Introduction
 
 A web application has two different jobs. In the setup phase, the author registers what the application can do. In the serving phase, the application answers many independent requests. Flask does both jobs with one object. The object is a registry during the setup phase and a request processor during the serving phase.
 
-The order of the steps in the request pipeline is a contract. The before-request hooks, the view function, the after-request hooks, the session save, and the teardown hooks always run in the same order. The teardown hooks run also when an error stops the request. If you know this order, you know where your code runs. You also know when the context proxies are available.
+The order of the steps in the request pipeline is a contract. The before-request hooks, the view function, the after-request hooks, the session save, and the teardown hooks always run in the same order. The teardown hooks run also when an error stops the request. If you know this order, you know where your code runs. You also know when the [context proxies](../../terms/context-proxy/README.md) are available, because they read the active [context](../../terms/context/README.md).
 
 ## Related Work
 
@@ -79,16 +78,16 @@ flowchart TD
 
 **The request pipeline, step by step.** Each request goes through the same steps:
 
-1. Flask makes a context with the request data and pushes it.
-2. The context opens the session and matches the request to a route. If the match fails, the context keeps the routing error for later.
+1. Flask makes a request context with the request data and pushes it.
+2. The request context opens the session and matches the request to a route. If the match fails, the context keeps the routing error for later.
 3. Flask sends the "request started" signal.
 4. Flask runs the URL value preprocessors and then the before-request hooks.
 5. If a before-request hook returns a value, Flask uses that value as the response and does not call the view function.
-6. Otherwise, Flask calls the view function of the matched endpoint. If the match failed in step 2, Flask raises the routing error here.
+6. Otherwise, Flask calls the view function of the matched [endpoint](../../terms/endpoint/README.md). If the match failed in step 2, Flask raises the routing error here.
 7. Flask changes the return value into a response object.
 8. Flask runs the after-request hooks and then saves the session onto the response.
 9. Flask sends the "request finished" signal and returns the response to the web server.
-10. Flask pops the context. The context runs the teardown hooks and closes the request.
+10. Flask pops the request context. The request context runs the teardown hooks and closes the request.
 
 **The order of the hooks.** The hooks run in a fixed order between the application and its blueprints. The before-request hooks of the application run first. Then the hooks of each blueprint run, from the outer blueprint to the inner blueprint. The after-request hooks and the teardown hooks run in the opposite direction. In each scope, these hooks run in the reverse order of registration. An after-request hook for only the current request runs before all other after-request hooks.
 
@@ -113,7 +112,12 @@ The request object and the response object add helpers for common tasks. The req
 3. A blueprint error handler for the exception class or a parent class.
 4. An application error handler for the exception class or a parent class.
 
-If no error handler exists for an HTTP error, Flask uses the HTTP error as the response. If no error handler exists for another exception, Flask sends the "request exception" signal. In debug mode or test mode, Flask then raises the exception again for the debugger. In other modes, Flask logs the exception and makes an "internal server error" response. For this response, Flask uses a safe mode: an error in the after-request hooks goes to the log and does not stop the response.
+If no error handler exists for an HTTP error, Flask uses the HTTP error as the response. A routing redirect, such as the redirect to a path with a final slash, does not go to the error handlers. If no error handler exists for another exception, Flask sends the "request exception" signal. Then Flask either raises the exception again or makes an "internal server error" response.
+
+- If the setting for exception propagation is on, Flask raises the exception again for the debugger. If the setting is not set, it is on in debug mode and in test mode.
+- Otherwise, Flask logs the exception and makes an "internal server error" response. An error handler for this status code can change the response.
+
+For the "internal server error" response, Flask uses a safe mode. An error in the after-request hooks goes to the log and does not stop the response. If Flask raises the exception again, the after-request hooks do not run, but the teardown hooks still run.
 
 ```mermaid
 stateDiagram-v2

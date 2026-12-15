@@ -1,6 +1,5 @@
 ---
 title: The Context System
-repo: pallets/flask
 sources:
   - src/flask/ctx.py
   - src/flask/globals.py
@@ -24,7 +23,7 @@ flowchart TD
 
 ## Abstract
 
-The context system makes four objects available to your code: the current application, the current request, the session, and a shared namespace. Flask gives these objects through context proxies, which look like global values. But a context proxy is not a real global value. Each time your code uses a proxy, the proxy finds the active context of the current task. Flask pushes a new context at the start of each request and each command, and pops it at the end.
+The context system makes four objects available to your code: the current application, the current request, the session, and a shared namespace. Flask gives these objects through [context proxies](../../terms/context-proxy/README.md), which look like global values. But a context proxy is not a real global value. Each time your code uses a context proxy, it finds the active [context](../../terms/context/README.md) of the current task. Flask pushes a new context at the start of each request and each command, and pops it at the end.
 
 ## Introduction
 
@@ -41,9 +40,9 @@ Flask keeps one context for each unit of work. The context holds the application
 
 ## Description
 
-**One context, two forms.** In current Flask, one context type holds both application data and request data. If the context has request data, Flask calls it a request context. If the context has no request data, Flask calls it an application context. A command or a background job uses an application context. Thus the application and the shared namespace are always available, but the request and the session are available only in a request.
+**One context, two forms.** In current Flask, one type of context holds both application data and request data. If the context has request data, it is a [request context](../../terms/context/request-context/README.md). If the context has no request data, it is an [application context](../../terms/context/application-context/README.md). A command, or setup code that pushes a context, uses an application context. Thus the application and the shared namespace are always available, but the request and the session are available only in a request.
 
-Earlier versions of Flask had two separate context types. Flask now pushes one combined context for each request and each command. The old name of the request context still works, but it gives a deprecation warning.
+Earlier versions of Flask had two separate types of context. Flask now pushes one new context for each request and each command. A request does not use a context that is already active. The old name of the separate request type still works, but it gives a deprecation warning.
 
 ```mermaid
 sequenceDiagram
@@ -60,7 +59,7 @@ sequenceDiagram
     Var->>Var: Run the teardown hooks and restore the previous context
 ```
 
-**Proxies, not values.** The context proxies are lookups. Each time your code uses a proxy, the proxy gets the active context of the current task. Then the proxy forwards the access to the correct object in that context. If no context is active, the proxy raises a clear error. The error message for the application proxy tells you how to push an application context.
+**Lookups, not values.** The context proxies are lookups. Each time your code uses a context proxy, it gets the active context of the current task. Then it forwards the access to the correct object in that context. If no context is active, the context proxy raises a clear error. The error message for the application proxy tells you how to push an application context.
 
 | Context proxy | Object | Available in |
 |---|---|---|
@@ -68,7 +67,7 @@ sequenceDiagram
 | Namespace proxy | The shared namespace | Application context and request context |
 | Request proxy | The request object | Request context only |
 | Session proxy | The session | Request context only |
-| Context proxy | The active context | Application context and request context |
+| Context proxy for the context | The active context | Application context and request context |
 
 **Isolation for each task.** Flask keeps the active context in a context variable. Python keeps a separate value of a context variable for each thread and each asynchronous task. Thus two concurrent requests see two different contexts through the same context proxies. When Flask pushes a context, the context variable points to it. When Flask pops the context, the context variable gets its previous value back.
 
@@ -80,7 +79,7 @@ sequenceDiagram
 
 **Teardown.** When the last pop occurs, the context does the cleanup in this order:
 
-1. If the context has a request, it runs the request teardown hooks.
+1. If the context has a request, it runs the request teardown [hooks](../../terms/hook/README.md).
 2. If the context has a request, it closes the request.
 3. It runs the application teardown hooks.
 4. It restores the previous context.

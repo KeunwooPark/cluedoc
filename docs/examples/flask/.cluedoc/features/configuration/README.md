@@ -1,6 +1,5 @@
 ---
 title: Configuration
-repo: pallets/flask
 sources:
   - src/flask/config.py
   - src/flask/app.py
@@ -38,7 +37,7 @@ Flask uses a simple approach. The configuration store is a dictionary with some 
 
 ## Description
 
-**One store, read by name.** The configuration store belongs to the application object. Flask features read their settings from it, and your view functions read your settings from it. Because there is only one store, there is only one place to change behavior. You can also get all settings with a common name prefix as a separate dictionary.
+**One store, read by name.** The configuration store belongs to the application object. Flask features read their settings from it, and your view functions read your settings from it. Because there is only one store, there is only one place to change behavior. You can also get all settings with a common name prefix as a separate dictionary. Code without a direct reference to the application object reads the configuration through the [context proxy](../../terms/context-proxy/README.md) for the current application. This works in each [context](../../terms/context/README.md), also in the [application context](../../terms/context/application-context/README.md) of a command.
 
 **Default values.** The configuration store starts with a set of default values. The table shows some important settings.
 
@@ -46,11 +45,13 @@ Flask uses a simple approach. The configuration store is a dictionary with some 
 |---|---|---|
 | Debug flag | Turns on debug behavior | From an environment variable, else off |
 | Test flag | Turns on test behavior | Off |
+| Exception propagation | Raises unhandled exceptions again, for the debugger | Not set, thus on in debug mode and test mode |
 | Secret key | Signs the session cookie | Not set |
 | Fallback keys | Verify cookies that old keys signed | Not set |
 | Session lifetime | Limits the age of a session cookie | 31 days |
 | Server name | Lets Flask build URLs outside a request | Not set |
 | Application root | Gives the base path of the application | "/" |
+| Preferred URL scheme | Gives the scheme of absolute URLs outside a request | "http" |
 | Trusted hosts | Limits the accepted host names | Not set |
 | Maximum content length | Limits the size of the request body | Not set |
 | Maximum form memory size | Limits the size of form fields in memory | 500,000 bytes |
