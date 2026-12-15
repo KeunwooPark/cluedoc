@@ -304,8 +304,9 @@ runs:
         command to bootstrap it.
 
         Do Job 1, the shallow breadth-first starter tree: the root paper at
-        .cluedoc/README.md plus one paper per top-level feature. Do not recurse
-        past the top level.
+        .cluedoc/README.md plus one paper per top-level feature under
+        .cluedoc/features/, and the term index plus the few term entries those
+        papers depend on. Do not recurse past the top level.
 
         ${JOB2}
         EOF

@@ -37,13 +37,13 @@ Commander lets the author declare this structure instead. The author tells Comma
 
 This set of papers divides the framework by capability. Start here, then go down the tree:
 
-- [Command Model](./command-model/README.md) — how the author declares, nests, and dispatches commands.
-  - [Action Lifecycle](./command-model/action-lifecycle/README.md) — the action handler and the hooks that run around it.
-- [Option Parsing](./option-parsing/README.md) — the parse loop that finds options and their values.
-  - [Value Sources](./option-parsing/value-resolution/README.md) — where the final value of an option comes from.
-- [Positional Arguments](./positional-arguments/README.md) — the operands that a command uses, in their order.
-- [Help Generation](./help-generation/README.md) — the help screen that Commander makes from the declarations.
-- [Error Handling](./error-handling/README.md) — error messages, exit control, and suggestions.
+- [Command Model](./features/command-model/README.md) — how the author declares, nests, and dispatches commands.
+  - [Action Lifecycle](./features/command-model/action-lifecycle/README.md) — the action handler and the hooks that run around it.
+- [Option Parsing](./features/option-parsing/README.md) — the parse loop that finds options and their values.
+  - [Value Sources](./features/option-parsing/value-resolution/README.md) — where the final value of an option comes from.
+- [Positional Arguments](./features/positional-arguments/README.md) — the operands that a command uses, in their order.
+- [Help Generation](./features/help-generation/README.md) — the help screen that Commander makes from the declarations.
+- [Error Handling](./features/error-handling/README.md) — error messages, exit control, and suggestions.
 
 ## Description
 
@@ -104,4 +104,4 @@ A reader can start at any of these papers. The capabilities connect, but each pa
 
 ## Conclusion
 
-Commander is a declared command tree plus a set of runtime capabilities. These capabilities examine each real command line against the tree. Read the [Command Model](./command-model/README.md) next, because all other capabilities walk the tree that it makes. Then read [Option Parsing](./option-parsing/README.md), which describes the parse loop. The parse loop does most of the work.
+Commander is a declared command tree plus a set of runtime capabilities. These capabilities examine each real command line against the tree. Read the [Command Model](./features/command-model/README.md) next, because all other capabilities walk the tree that it makes. Then read [Option Parsing](./features/option-parsing/README.md), which describes the parse loop. The parse loop does most of the work.

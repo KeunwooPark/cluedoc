@@ -121,6 +121,8 @@
     var acc = docRoot;
     segs.forEach(function (s, i) {
       acc += s + '/';
+      // features/ is a plain container: the root paper is its overview.
+      if (i === 0 && s === 'features') return;
       var last = i === segs.length - 1;
       var label = s.replace(/-/g, ' ');
       crumb.push(last ? escapeHtml(label) : '<a href="' + viewerHref(acc + 'README.md') + '">' + escapeHtml(label) + '</a>');
@@ -316,14 +318,20 @@
       if (!rel) return;
       var segs = rel.split('/');
       var node = root, acc = docRoot;
-      segs.forEach(function (s) {
+      segs.forEach(function (s, i) {
         acc += s + '/';
+        // features/ has no paper of its own: hang top-level features off the root.
+        if (i === 0 && s === 'features') return;
         node.children[s] = node.children[s] || { children: {}, path: acc + 'README.md' };
         node = node.children[s];
       });
     });
     function render(node) {
-      var keys = Object.keys(node.children).sort();
+      // Top-level features first, then the term tree.
+      var keys = Object.keys(node.children).sort(function (a, b) {
+        if (node === root && (a === 'terms') !== (b === 'terms')) return a === 'terms' ? 1 : -1;
+        return a < b ? -1 : a > b ? 1 : 0;
+      });
       if (!keys.length) return '';
       return '<ul>' + keys.map(function (k) {
         var c = node.children[k];

@@ -175,20 +175,26 @@ flowchart TD
       The unit of documentation is one feature. Features form a hierarchy (large features contain
       smaller sub-features), and Cluedoc mirrors that hierarchy in the folder structure: higher-level features live
       in higher folders, finer detail lives deeper. Everything sits in a <code>.cluedoc/</code> folder at the
-      repository root, where every feature is a folder and its paper is the <code>README.md</code> inside it.
+      repository root: the feature tree sits under <code>features/</code>, where every feature is a folder and its
+      paper is the <code>README.md</code> inside it, and the project's vocabulary sits under <code>terms/</code>.
     </p>
     <pre><code>.cluedoc/
-├── README.md                  ← root paper: the whole system
-├── authentication/
-│   ├── README.md              ← the "Authentication" feature
-│   ├── login/
-│   │   └── README.md          ← sub-feature: "Login"
-│   └── session-management/
-│       ├── README.md          ← sub-feature: "Session Management"
-│       └── token-refresh/
-│           └── README.md      ← deeper still: "Token Refresh"
-└── billing/
-    └── README.md</code></pre>
+├── README.md                      ← root paper: the whole system
+├── features/
+│   ├── authentication/
+│   │   ├── README.md              ← the "Authentication" feature
+│   │   ├── login/
+│   │   │   └── README.md          ← sub-feature: "Login"
+│   │   └── session-management/
+│   │       ├── README.md          ← sub-feature: "Session Management"
+│   │       └── token-refresh/
+│   │           └── README.md      ← deeper still: "Token Refresh"
+│   └── billing/
+│       └── README.md
+└── terms/
+    ├── README.md                  ← term index
+    └── session/
+        └── README.md              ← one entry per project term</code></pre>
     <p>
       Splitting stops at the <span class="hl">one-paper rule</span>: divide a feature only when it has distinct
       sub-capabilities that each deserve their own hero visual; stop when a single focused paper says it all. It is a
@@ -256,6 +262,14 @@ sources:
       "Related Work" is the connective tissue. Every cross-paper link lives there (the parent above, the children
       below, and any non-adjacent paper that adds context), turning the docs into a citation graph you can traverse.
       One rule holds it together: link only papers that already exist, never a dead link to a planned one.
+    </p>
+
+    <h3>One word, one meaning, defined once</h3>
+    <p>
+      Papers name each idea once and use that name everywhere, so the names need a home. The term tree gives each
+      project-specific word a short entry, with narrower terms nested under the broader terms they are a kind of. A
+      parent entry compares its children, which gives questions like "how do these two things differ?" a place to
+      live. Feature papers link a term the first time they use it.
     </p>
 
     <h3>It also guides your reading</h3>

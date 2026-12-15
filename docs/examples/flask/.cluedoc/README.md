@@ -37,12 +37,12 @@ The main design idea of Flask is the context. While Flask handles a request, it 
 
 This is the root paper. The child papers describe the main features of Flask:
 
-- [Application and Request Lifecycle](./application-and-request-lifecycle/README.md) — This paper describes the application object and the request pipeline.
-- [Routing and URL Building](./routing-and-url-building/README.md) — This paper describes how Flask matches a URL to a view function and builds URLs.
-- [The Context System](./the-context-system/README.md) — This paper describes the context and the context proxies.
-- [Blueprints](./blueprints/README.md) — This paper describes how you make a large application from modules.
-- [Sessions and Secure Cookies](./sessions-and-secure-cookies/README.md) — This paper describes how Flask keeps visitor data between requests.
-- [Configuration](./configuration/README.md) — This paper describes how Flask loads and keeps the settings of an application.
+- [Application and Request Lifecycle](./features/application-and-request-lifecycle/README.md) — This paper describes the application object and the request pipeline.
+- [Routing and URL Building](./features/routing-and-url-building/README.md) — This paper describes how Flask matches a URL to a view function and builds URLs.
+- [The Context System](./features/the-context-system/README.md) — This paper describes the context and the context proxies.
+- [Blueprints](./features/blueprints/README.md) — This paper describes how you make a large application from modules.
+- [Sessions and Secure Cookies](./features/sessions-and-secure-cookies/README.md) — This paper describes how Flask keeps visitor data between requests.
+- [Configuration](./features/configuration/README.md) — This paper describes how Flask loads and keeps the settings of an application.
 
 ## Description
 
@@ -108,4 +108,4 @@ Flask has a default for most behavior, and you can replace most parts. For examp
 
 ## Conclusion
 
-Flask is one request pipeline with a small set of features around it. If you are new to Flask, start with [Application and Request Lifecycle](./application-and-request-lifecycle/README.md) to see the full pipeline. Then read [Routing and URL Building](./routing-and-url-building/README.md) and [The Context System](./the-context-system/README.md). These papers show how a request gets to your code and how your code gets the current objects. After that, read [Blueprints](./blueprints/README.md), [Sessions and Secure Cookies](./sessions-and-secure-cookies/README.md), and [Configuration](./configuration/README.md).
+Flask is one request pipeline with a small set of features around it. If you are new to Flask, start with [Application and Request Lifecycle](./features/application-and-request-lifecycle/README.md) to see the full pipeline. Then read [Routing and URL Building](./features/routing-and-url-building/README.md) and [The Context System](./features/the-context-system/README.md). These papers show how a request gets to your code and how your code gets the current objects. After that, read [Blueprints](./features/blueprints/README.md), [Sessions and Secure Cookies](./features/sessions-and-secure-cookies/README.md), and [Configuration](./features/configuration/README.md).

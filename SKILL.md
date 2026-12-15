@@ -1,16 +1,16 @@
 ---
 name: cluedoc
 description: >-
-     Automatically document a codebase as a set of interlinked, visual "papers". Use proactively after making code changes to keep the docs in .cluedoc/ in sync — updating the papers for features that were added, changed, or removed — without being asked. Also use when the user explicitly wants to generate or fully re-sync documentation for a repository (monorepo or single-package). Run the `init` command (e.g. "/cluedoc init") to bootstrap a new repository: it writes a shallow starter tree of papers and wires a sync-trigger block into the repo's agent-instructions file. Additionally, whenever the user asks a question about how the system works and .cluedoc/ papers exist, append a short "Reading Guide" to the answer pointing at the most relevant existing papers to read.
+     Automatically document a codebase as a set of interlinked, visual "papers": one per feature, plus one per project term that the feature papers define and compare. Use proactively after making code changes to keep the docs in .cluedoc/ in sync — updating the papers for features that were added, changed, or removed, and the terms they use — without being asked. Also use when the user explicitly wants to generate or fully re-sync documentation for a repository (monorepo or single-package). Run the `init` command (e.g. "/cluedoc init") to bootstrap a new repository: it writes a shallow starter tree of papers and wires a sync-trigger block into the repo's agent-instructions file. Additionally, whenever the user asks a question about how the system works and .cluedoc/ papers exist, append a short "Reading Guide" to the answer pointing at the most relevant existing papers to read.
 license: MIT
 metadata:
   author: keunwoo
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Cluedoc
 
-Cluedoc automatically documents a repository by writing a set of **papers** — one focused document per **feature** of the system. Papers are richly visual and cross-reference each other, so a reader can start anywhere and follow links to the context they need.
+Cluedoc automatically documents a repository by writing a set of **papers** — one focused document per **feature** of the system. Papers are richly visual and cross-reference each other, so a reader can start anywhere and follow links to the context they need. Next to the feature papers, Cluedoc keeps a smaller set of **term entries**: one per word that has a specific meaning in this project, so every paper names each idea the same way (see *Terms — the Project's Vocabulary*).
 
 Cluedoc has **one mode**, not two. It organizes papers by **capability**, not by code layout — one unified feature tree spans the whole repository regardless of how the code is packaged. This is why the usual "monorepo vs. single-package" distinction never comes up: Cluedoc does not detect or branch on repo shape. A capability that lives in its own package appears as a feature next to the capabilities it builds on, and a `sources` list (see below) can freely point across package boundaries. Whether the repo is one package or twenty, the documentation is the same kind of capability tree.
 
@@ -20,24 +20,28 @@ The unit of documentation is **one feature**. Features form a hierarchy: large f
 
 **Where splitting stops (the one-paper rule).** Split a feature into sub-features when it has distinct sub-capabilities that each deserve their own hero visual and description. Stop when a feature can be fully explained in a single focused paper. This is a judgment about *capability*, not a mirror of the code's directory structure.
 
-**Layout.** Everything lives in a `.cluedoc/` folder at the repository root. Every feature — leaf or parent — is a **folder**, and its paper is a `README.md` inside that folder. Sub-features are subfolders.
+**Layout.** Everything lives in a `.cluedoc/` folder at the repository root, split into two trees: `features/` holds the feature papers, and `terms/` holds the term entries (see *Terms — the Project's Vocabulary*). Every feature — leaf or parent — is a **folder** under `features/`, and its paper is a `README.md` inside that folder. Sub-features are subfolders.
 
 ```
 .cluedoc/
-├── README.md                  ← ROOT paper: the whole repository/app
-├── authentication/
-│   ├── README.md              ← the "Authentication" feature paper
-│   ├── login/
-│   │   └── README.md          ← sub-feature: "Login"
-│   └── session-management/
-│       ├── README.md          ← sub-feature: "Session Management"
-│       └── token-refresh/
-│           └── README.md      ← deeper sub-feature: "Token Refresh"
-└── billing/
-    └── README.md
+├── README.md                      ← ROOT paper: the whole repository/app
+├── features/                      ← the feature tree (no README of its own)
+│   ├── authentication/
+│   │   ├── README.md              ← the "Authentication" feature paper
+│   │   ├── login/
+│   │   │   └── README.md          ← sub-feature: "Login"
+│   │   └── session-management/
+│   │       ├── README.md          ← sub-feature: "Session Management"
+│   │       └── token-refresh/
+│   │           └── README.md      ← deeper sub-feature: "Token Refresh"
+│   └── billing/
+│       └── README.md
+└── terms/                         ← the term tree
+    ├── README.md                  ← term index
+    └── …
 ```
 
-The **root paper** (`.cluedoc/README.md`) is the entry point for the whole repository. It follows the same paper structure as any other, and its Related Work lists the top-level features as children.
+The **root paper** (`.cluedoc/README.md`) is the entry point for the whole repository. It follows the same paper structure as any other. Its Related Work lists the top-level features (`features/<slug>/README.md`) as children, and links the term index (`terms/README.md`) once it exists. The root paper is the overview of the feature tree, so `features/` itself has no `README.md`: it is the only folder in `.cluedoc/` without a paper. Never put a feature folder directly under `.cluedoc/`.
 
 Making every feature a folder (even leaves) keeps the structure uniform and lets a leaf grow sub-features later without any rename. Folder names are slugs: lowercase the feature title, replace spaces with hyphens, strip non-alphanumeric characters.
 
@@ -55,7 +59,8 @@ When code is added or changed, Cluedoc:
 1. **Locates the code** and scans **both directions** — its callers (upward) and its callees (downward).
 2. **Infers its purpose** — what capability this code serves, in language-neutral terms.
 3. **Places it in the tree** — identifies the parent feature that contains it *and* the child features it builds on, up to a level that already has a paper (or the root), and down to the collaborators worth documenting.
-4. **Creates or updates every affected paper** — parent, self, and children alike — placing each at the correct depth in `.cluedoc/`. A small change may touch one leaf; a structural change may ripple across several levels in both directions.
+4. **Creates or updates every affected paper** — parent, self, and children alike — placing each at the correct depth in `.cluedoc/features/`. A small change may touch one leaf; a structural change may ripple across several levels in both directions.
+5. **Checks the terms those papers use** — for each paper it wrote, applies the triggers in *Terms — the Project's Vocabulary*: link terms that have an entry, and create or update an entry where a trigger fires. Look only at the papers this change touched; do not re-read the whole tree to hunt for terms.
 
 ```
    root paper ─────────────► update if the top-level picture shifted
@@ -89,9 +94,10 @@ Create a starter skeleton, then let the progressive build deepen it later.
 2. **Find the top-level features.** Survey the repository and identify its handful of major capabilities in language-neutral terms (the same "capability, not code layout" judgment used everywhere in Cluedoc). Aim for a small set — typically 3–7 — not an exhaustive list.
 3. **Write only two levels:**
    - The **root paper** (`.cluedoc/README.md`) — the whole-repository overview.
-   - **One paper per top-level feature** (`.cluedoc/<slug>/README.md`).
+   - **One paper per top-level feature** (`.cluedoc/features/<slug>/README.md`).
    Each is a full paper: frontmatter (`title`, `sources`) plus the six sections and a hero visual, per *The Paper Structure*.
-4. **Do not recurse.** Stop at the top level. Sub-features are left for the progressive build — this keeps `init` fast and honors the "progressive, not one pass" principle. The root's Related Work links the top-level papers you just created (they exist now, so the links are live — never link papers you haven't written).
+4. **Start the term tree.** If the root paper and the top-level papers depend on project terms that a reader must know (typically 1–5), write the term index (`.cluedoc/terms/README.md`) and one entry for each of those terms. If no term passes the bar in *Terms — the Project's Vocabulary*, write no term tree; the progressive build starts it later.
+5. **Do not recurse.** Stop at the top level. Sub-features and narrower terms are left for the progressive build — this keeps `init` fast and honors the "progressive, not one pass" principle. The root's Related Work links the top-level papers and the term index you just created (they exist now, so the links are live — never link papers you haven't written).
 
 ### Job 2 — Wire up the sync trigger
 
@@ -105,7 +111,7 @@ Write a short, marker-delimited block into the repository's agent-instructions f
 <!-- cluedoc:start -->
 ## Documentation (Cluedoc)
 
-This repository keeps human-readable, visual "papers" under `.cluedoc/`, one per feature. After finishing a set of code changes, use the **cluedoc** skill to update every affected paper — parent, self, and children — so the docs stay in sync with the code. When answering questions about how the system works, consult these papers and append a short Reading Guide.
+This repository keeps human-readable, visual "papers" under `.cluedoc/`: one per feature in `features/`, and one per project term in `terms/`. After finishing a set of code changes, use the **cluedoc** skill to update every affected paper — parent, self, and children — so the docs stay in sync with the code. When answering questions about how the system works, consult these papers and append a short Reading Guide.
 <!-- cluedoc:end -->
 ```
 
@@ -119,6 +125,9 @@ Because the docs track real code, the tree must stay consistent as features appe
 - **Feature grows sub-capabilities** → split it: create subfolders for the new sub-features, move the fine-grained detail down, leave the parent paper as an overview that links to its children.
 - **Feature renamed or refocused** → rename the folder (new slug) and update every inbound hyperlink so no reference dangles.
 - **Feature removed** → delete its folder and fix or remove links that pointed to it.
+- **A paper changes how it uses a term** → check that term's entry, and update its definition or its list of feature papers.
+- **Term renamed** → rename the entry's folder, add the old name to `aliases`, use the new name in every paper, and update every link to the entry.
+- **No feature uses a term any more** → delete the entry, or merge it into its parent entry, and fix the links.
 
 After any of these, verify that all Related Work hyperlinks still resolve.
 
@@ -155,7 +164,7 @@ Write all paper prose in **ASD-STE100 Simplified Technical English** (STE). STE 
 
 **Words.**
 - Use simple, common words. Prefer the STE approved word where one exists: "start", not "commence" or "initiate"; "use", not "utilize" or "leverage"; "help", not "facilitate"; "show", not "illustrate".
-- **One word, one meaning.** Use a word only in one meaning, and always use the same word for the same thing. When you name a concept (for example, "the *parse loop*"), use exactly that name everywhere in the paper and in related papers. Do not use synonyms for variety.
+- **One word, one meaning.** Use a word only in one meaning, and always use the same word for the same thing. When you name a concept (for example, "the *parse loop*"), use exactly that name everywhere in the paper and in related papers. Do not use synonyms for variety. If the term has an entry in `.cluedoc/terms/`, use the entry's title, never one of its aliases.
 - You can use **technical names** (names of features, components, and domain concepts, such as "session token" or "middleware") and **technical verbs** of the domain (such as "parse", "serialize", "cache"). Use them only with their technical meaning.
 - Do not use slang, idioms, metaphors, or marketing words ("seamless", "powerful", "under the hood", "magic").
 - Use a verb to show an action. Do not change verbs into nouns: "the router *validates* the request", not "the router *performs validation of* the request".
@@ -213,14 +222,79 @@ Pick whichever communicates the idea most clearly. Every paper opens with a **he
 "Related Work" is the connective tissue of the documentation. When a paper depends on, builds upon, or is clarified by another paper, cite it there as a hyperlink to that paper's `README.md`. This lets a reader traverse the docs like a citation graph — landing on any paper and walking outward to the context they need.
 
 Related Work carries **all** cross-paper links, including hierarchy links:
-- The **parent feature** paper (the folder above).
+- The **parent feature** paper (the folder above). For a top-level feature, the parent is the root paper, two folders up (`../../README.md`), because `features/` has no paper.
 - **Child sub-feature** papers (the folders below).
 - Any **non-adjacent** papers that provide useful context, anywhere in the tree.
 
 Guidelines:
 - Prefer linking to Cluedoc papers over re-explaining shared concepts.
-- Every listed reference must be a working relative hyperlink (e.g. `../README.md`, `./login/README.md`).
+- Every listed reference must be a working relative hyperlink (e.g. `../README.md`, `./login/README.md`). A link between the two trees climbs to `.cluedoc/` first, for example `../../terms/party/customer/README.md` from a top-level feature paper.
 - **Link only papers that already exist. Never create a dead link to a planned-but-unwritten paper.** Because the tree is built progressively, many features will be known before they are documented. Refer to such a feature by name in plain text (no link), or — if it is important context — write its paper first, then link it. A missing paper you keep wanting to cite is a signal to write it next.
+
+## Terms — the Project's Vocabulary
+
+The "one word, one meaning" rule needs a place where each word gets its meaning. That place is the **term tree**, `.cluedoc/terms/`. Each **entry** defines one term that the papers use. The term tree also answers questions that compare terms ("how does a sales order differ from a purchase order?"): no single feature owns that answer, but the entry for the broader term does.
+
+**What gets an entry.** Write an entry only for a term that is specific to this project. Do not write entries for general technical words ("staging table", "middleware") unless this project gives them its own meaning or its own rules. A term needs an entry when at least one of these is true:
+- **Several features use it.** Two or more feature papers use the term. Move the definition to an entry, and link to it from those papers.
+- **It is easy to confuse.** The term has more than one meaning in the project (for example, "customer" means a mall in one feature and a supplier in another), or two terms are easy to mix up. Write an entry for each term, and compare them in their shared parent entry.
+- **A comparison question needs a home.** The answer to a question compares terms more than it explains one feature. Put that answer in the shared parent entry.
+- **The root or a top-level paper depends on it.** A reader cannot follow the overview without the term.
+
+A term that only one feature uses, with no risk of confusion, stays defined in that feature paper.
+
+**Layout: "is a kind of", broader terms higher.** The term tree uses the same folder rules as the feature tree: every entry is a folder with a `README.md`, and folder names are slugs of the term. A narrower term is a subfolder of the broader term it is a kind of. A parent entry is where its children are compared: the entry for "business document" holds the table that compares a sales order, an online order, and a purchase order.
+
+```
+.cluedoc/terms/
+├── README.md                  ← term index: every term, grouped by its top-level entry
+├── business-document/
+│   ├── README.md              ← what a document is; how the kinds differ
+│   ├── sales-order/
+│   │   ├── README.md
+│   │   └── online-order/
+│   │       └── README.md      ← a sales order that came from the mall feed
+│   └── purchase-order/
+│       └── README.md
+└── party/
+    ├── README.md              ← who the system deals with
+    └── customer/
+        └── README.md          ← the mall, sub-account, and supplier meanings
+```
+
+- **One parent only.** If a term is a kind of two broader terms, put it under the one that explains it best, and link the second in its Related Work.
+- **Grow in both directions.** When you add an entry, check whether a broader parent term exists or should exist. When an entry gets long, move its narrower terms into child entries.
+
+**The term index** (`.cluedoc/terms/README.md`) is the root of the term tree. It is a paper like any other. Its hero visual shows the top levels of the term tree, and its Description lists every entry, grouped by top-level entry, with a one-line definition. Its Related Work links the root paper and the top-level entries. Update it whenever you add, rename, or remove an entry.
+
+**An entry is a short paper.** It uses the same six sections, but each is brief:
+
+| Section | In an entry |
+|---|---|
+| Hero visual | Where the term sits: its parent, its children, and the terms next to it, or a comparison table of its children |
+| Abstract | A one-sentence definition |
+| Introduction | Why the term matters, and the aliases people use for it |
+| Related Work | The parent entry, the child entries, and the feature papers that use the term |
+| Description | Properties, the differences from terms that are easy to confuse with it, and examples |
+| Conclusion | The one thing to remember |
+
+The frontmatter has `title` (the term, exactly as papers write it) and, optionally, `aliases` (other names people use) and `sources` (files where the concept lives in code, if any):
+
+```markdown
+---
+title: Online Order
+aliases: [mall order, feed order]
+sources:
+  - src/intake/
+---
+```
+
+The list of feature papers that use the term lives only in Related Work, not in the frontmatter. Keep it to the papers that actually use the term.
+
+**How feature papers use terms.**
+- **Link the first use.** The first time a paper uses a term that has an entry, link the term to the entry, for example `[online order](../../terms/business-document/sales-order/online-order/README.md)`. Do not link later uses in the same paper.
+- **Use the entry's title.** Write the term exactly as the entry's title. Never use an alias in the prose.
+- **No dead links.** A term without an entry stays plain text, the same rule as Related Work.
 
 ## Reading Guide — Recommend Papers When Answering Questions
 
@@ -231,21 +305,21 @@ The papers are not only for writing; they are a map for reading. Whenever the us
 - A `.cluedoc/` folder with papers actually exists. If it does not, say nothing about a reading guide (optionally suggest running Cluedoc to generate the docs), and never invent papers or links.
 
 **How to build the guide.**
-1. **Map the question to features.** Identify which capabilities the question touches, then find the papers that cover them — start from the root paper and walk the feature tree / Related Work graph, the same structure Cluedoc writes.
+1. **Map the question to features.** Identify which capabilities the question touches, then find the papers that cover them — start from the root paper and walk the feature tree / Related Work graph, the same structure Cluedoc writes. If the question asks what something *is*, or how two things differ, start from the term entry (or the shared parent entry), then go on to the feature papers that use the term.
 2. **Pick the entry point, then the path.** Recommend the single best paper to start from, followed by the few papers that build the necessary context around it (parents for the big picture, children for detail, non-adjacent papers for cross-cutting concerns). Order them as a **suggested reading sequence**, not an unranked list.
 3. **Keep it short.** Typically 2–5 papers. More than that is a table of contents, not a guide — prefer the most load-bearing ones.
 4. **Say why each matters.** One clause per entry: what the reader gets from it and why it's relevant to *their* question.
 
 **Rules.**
 - **Link only papers that exist** — the same dead-link rule as Related Work. If the ideal paper hasn't been written yet, name the feature in plain text and (optionally) note it as a gap worth documenting. Never fabricate a path.
-- Use working relative hyperlinks to each paper's `README.md`, resolved from the repository root (e.g. `.cluedoc/authentication/README.md`).
+- Use working relative hyperlinks to each paper's `README.md`, resolved from the repository root (e.g. `.cluedoc/features/authentication/README.md`).
 - The guide **supplements** the answer; it never replaces answering the question. Do not defer the reader to the papers instead of responding.
 
 **Format.** Close the answer with a compact section, for example:
 
 ```markdown
 ### Reading Guide
-1. [Authentication](.cluedoc/authentication/README.md) — start here for the overall login flow your question is about.
-2. [Session Management](.cluedoc/authentication/session-management/README.md) — how the session your request creates is tracked afterward.
-3. [Token Refresh](.cluedoc/authentication/session-management/token-refresh/README.md) — the specific mechanism behind the expiry behavior you asked about.
+1. [Authentication](.cluedoc/features/authentication/README.md) — start here for the overall login flow your question is about.
+2. [Session Management](.cluedoc/features/authentication/session-management/README.md) — how the session your request creates is tracked afterward.
+3. [Token Refresh](.cluedoc/features/authentication/session-management/token-refresh/README.md) — the specific mechanism behind the expiry behavior you asked about.
 ```
