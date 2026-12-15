@@ -121,11 +121,11 @@
     var acc = docRoot;
     segs.forEach(function (s, i) {
       acc += s + '/';
-      // features/ is a plain container: the root paper is its overview.
-      if (i === 0 && s === 'features') return;
       var last = i === segs.length - 1;
       var label = s.replace(/-/g, ' ');
-      crumb.push(last ? escapeHtml(label) : '<a href="' + viewerHref(acc + 'README.md') + '">' + escapeHtml(label) + '</a>');
+      // features/ is a plain container with no paper of its own: show it, but do not link it.
+      var noPaper = i === 0 && s === 'features';
+      crumb.push(last || noPaper ? escapeHtml(label) : '<a href="' + viewerHref(acc + 'README.md') + '">' + escapeHtml(label) + '</a>');
     });
     crumbsEl.innerHTML = crumb.join(' <span style="opacity:.5">/</span> ');
 
@@ -313,30 +313,30 @@
   function buildTree(paths) {
     // Build nested structure keyed by path segments under docRoot.
     var root = { children: {}, path: rootDoc };
+    var hasPaper = {};
+    paths.forEach(function (p) { hasPaper[p] = true; });
     paths.forEach(function (p) {
       var rel = p.slice(docRoot.length).replace(/\/?README\.md$/, '');
       if (!rel) return;
       var segs = rel.split('/');
       var node = root, acc = docRoot;
-      segs.forEach(function (s, i) {
+      segs.forEach(function (s) {
         acc += s + '/';
-        // features/ has no paper of its own: hang top-level features off the root.
-        if (i === 0 && s === 'features') return;
         node.children[s] = node.children[s] || { children: {}, path: acc + 'README.md' };
         node = node.children[s];
       });
     });
     function render(node) {
-      // Top-level features first, then the term tree.
-      var keys = Object.keys(node.children).sort(function (a, b) {
-        if (node === root && (a === 'terms') !== (b === 'terms')) return a === 'terms' ? 1 : -1;
-        return a < b ? -1 : a > b ? 1 : 0;
-      });
+      var keys = Object.keys(node.children).sort();
       if (!keys.length) return '';
       return '<ul>' + keys.map(function (k) {
         var c = node.children[k];
-        return '<li><a href="' + viewerHref(c.path) + '" data-doc="' + escapeHtml(normalize(c.path)) + '">' +
-          escapeHtml(titleFromPath(c.path)) + '</a>' + render(c) + '</li>';
+        // A folder with no paper (such as features/) is a group label, not a link.
+        var label = hasPaper[c.path]
+          ? '<a href="' + viewerHref(c.path) + '" data-doc="' + escapeHtml(normalize(c.path)) + '">' +
+            escapeHtml(titleFromPath(c.path)) + '</a>'
+          : '<span class="group">' + escapeHtml(titleFromPath(c.path)) + '</span>';
+        return '<li>' + label + render(c) + '</li>';
       }).join('') + '</ul>';
     }
     treeEl.innerHTML = '<ul><li><a href="' + viewerHref(rootDoc) + '" data-doc="' + escapeHtml(normalize(rootDoc)) +
