@@ -200,8 +200,10 @@ flowchart TD
     └── session/
         └── README.md              ← one entry per project term</code></pre>
     <p>
-      Splitting stops at the <span class="hl">one-paper rule</span>: divide a feature only when it has distinct
-      sub-capabilities that each deserve their own hero visual; stop when a single focused paper says it all. It is a
+      Each level has its own <span class="hl">altitude</span>: the root says what the system is, a parent paper says
+      how its parts work together, and a leaf gives the rules of one capability. A reader goes down the tree for more
+      detail, never further down one paper. The <span class="hl">split rule</span> keeps it that way: when a paper passes
+      five sub-sections or 1,500 words, or one part stands on its own, that part moves into a child paper. It is a
       judgment about <em>capability</em>, never a mirror of the code's directory layout, so the "monorepo vs.
       single-package" question never comes up. One package or twenty, the docs are the same kind of capability tree.
     </p>

@@ -5,7 +5,7 @@ description: >-
 license: MIT
 metadata:
   author: keunwoo
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Cluedoc
@@ -18,7 +18,23 @@ Cluedoc has **one mode**, not two. It organizes papers by **capability**, not by
 
 The unit of documentation is **one feature**. Features form a hierarchy: large features contain smaller sub-features. Cluedoc mirrors this hierarchy in the folder structure — **higher-level features live in higher folders, lower-level (finer-grained) features live deeper**.
 
-**Where splitting stops (the one-paper rule).** Split a feature into sub-features when it has distinct sub-capabilities that each deserve their own hero visual and description. Stop when a feature can be fully explained in a single focused paper. This is a judgment about *capability*, not a mirror of the code's directory structure.
+**Each level has its own altitude.** A paper explains its subject at one level of detail, and leaves the next level down to its children. A reader goes down the tree to get more detail, never further down one paper.
+
+| Level | Answers | Contains | Leaves to its children |
+|---|---|---|---|
+| Root paper | What is this system, and what are its main parts? | The purpose, the top-level features, how they work together | How each feature works |
+| Parent feature | What are the parts of this feature, and how do they work together? | The responsibility of the feature, its parts, the main flow between them, one short paragraph and a link for each child | The rules, states, limits, and edge cases of each part |
+| Leaf feature | How does this one capability behave? | The behavior, the rules, the states, the failure cases | Nothing: below a leaf, the next level is the code, through `sources` |
+
+**When to split (the split rule).** A feature is one paper until one of these triggers fires. Then it becomes a parent, and each sub-capability gets a child paper.
+- **Too many topics.** The Description has more than **five** sub-sections (`###` headings).
+- **Too long.** The prose (everything except the frontmatter and the visuals) is more than **1,500 words**.
+- **A part stands alone.** A sub-section describes a capability that a reader can use or change by itself: it has its own trigger, its own rules, and its own failure cases. Examples: a login view, an upload check, a retry policy.
+- **A second altitude.** The paper explains how its parts work together *and* the rules of one part in full.
+
+When a trigger fires, split at once. Do not wait for a later run, and do not add "one more section" first. A split moves detail down: the child gets the full description, and the parent keeps one short paragraph that tells what the child does and links to it.
+
+**Where splitting stops.** Stop when a paper describes one capability at one altitude, and no trigger fires. Splitting is a judgment about *capability*, not a mirror of the code's directory structure or packages. A package boundary is not a reason to split, and the lack of one is not a reason to keep a paper whole.
 
 **Layout.** Everything lives in a `.cluedoc/` folder at the repository root, split into two trees: `features/` holds the feature papers, and `terms/` holds the term entries (see *Terms — the Project's Vocabulary*). Every feature — leaf or parent — is a **folder** under `features/`, and its paper is a `README.md` inside that folder. Sub-features are subfolders.
 
@@ -58,9 +74,10 @@ When code is added or changed, Cluedoc:
 
 1. **Locates the code** and scans **both directions** — its callers (upward) and its callees (downward).
 2. **Infers its purpose** — what capability this code serves, in language-neutral terms.
-3. **Places it in the tree** — identifies the parent feature that contains it *and* the child features it builds on, up to a level that already has a paper (or the root), and down to the collaborators worth documenting.
-4. **Creates or updates every affected paper** — parent, self, and children alike — placing each at the correct depth in `.cluedoc/features/`. A small change may touch one leaf; a structural change may ripple across several levels in both directions.
-5. **Checks the terms those papers use** — for each paper it wrote, applies the triggers in *Terms — the Project's Vocabulary*: link terms that have an entry, and create or update an entry where a trigger fires. Look only at the papers this change touched; do not re-read the whole tree to hunt for terms.
+3. **Places it in the tree** — identifies the parent feature that contains it *and* the child features it builds on, up to a level that already has a paper (or the root), and down to the collaborators worth documenting. Place the change at the **deepest paper whose capability it belongs to**. If the change adds a new sub-capability, its place is a new child paper, not a new section in the paper that lists the same directory in `sources`.
+4. **Creates or updates every affected paper** — parent, self, and children alike — placing each at the correct depth in `.cluedoc/features/`. A small change may touch one leaf; a structural change may ripple across several levels in both directions. Write each paper at its own altitude (see *Each level has its own altitude*): a new detail goes in the leaf, and a parent changes only if the parts or the main flow changed.
+5. **Checks the altitude of each paper it touched** — apply the split rule to every paper this run wrote. If a trigger fires, split the paper now: create the child papers, move the detail into them, and reduce the parent to an overview. Also look for detail that belongs one level down (rules, limits, states, or failure cases of one part, in a parent paper) and move it. Do this check even when the change was small: papers get too big one small change at a time.
+6. **Checks the terms those papers use** — for each paper it wrote, applies the triggers in *Terms — the Project's Vocabulary*: link terms that have an entry, and create or update an entry where a trigger fires. Look only at the papers this change touched; do not re-read the whole tree to hunt for terms.
 
 ```
    root paper ─────────────► update if the top-level picture shifted
@@ -95,7 +112,7 @@ Create a starter skeleton, then let the progressive build deepen it later.
 3. **Write only two levels:**
    - The **root paper** (`.cluedoc/README.md`) — the whole-repository overview.
    - **One paper per top-level feature** (`.cluedoc/features/<slug>/README.md`).
-   Each is a full paper: frontmatter (`title`, `sources`) plus the six sections and a hero visual, per *The Paper Structure*.
+   Each is a full paper: frontmatter (`title`, `sources`) plus the six sections and a hero visual, per *The Paper Structure*. Write each top-level paper at the parent altitude: name its main parts and how they work together, and leave their rules to the child papers that the progressive build writes later.
 4. **Start the term tree.** If the root paper and the top-level papers depend on project terms that a reader must know (typically 1–5), write the term index (`.cluedoc/terms/README.md`) and one entry for each of those terms. If no term passes the bar in *Terms — the Project's Vocabulary*, write no term tree; the progressive build starts it later.
 5. **Do not recurse.** Stop at the top level. Sub-features and narrower terms are left for the progressive build — this keeps `init` fast and honors the "progressive, not one pass" principle. The root's Related Work links the top-level papers and the term index you just created (they exist now, so the links are live — never link papers you haven't written).
 
@@ -122,7 +139,8 @@ After both jobs, briefly report what was created: the root paper, the top-level 
 Because the docs track real code, the tree must stay consistent as features appear, move, and disappear:
 
 - **New feature** → create its folder + `README.md`; add it to its parent's Related Work.
-- **Feature grows sub-capabilities** → split it: create subfolders for the new sub-features, move the fine-grained detail down, leave the parent paper as an overview that links to its children.
+- **Feature grows sub-capabilities, or a split trigger fires** → split it: create subfolders for the new sub-features, move the fine-grained detail down, leave the parent paper as an overview that links to its children. Give each child the narrowest `sources` that realize it; the parent can keep the directory.
+- **A paper you find is already too big** → split it in the same run, even if this change touched only one of its sections. Do not add to a paper that the split rule says must split.
 - **Feature renamed or refocused** → rename the folder (new slug) and update every inbound hyperlink so no reference dangles.
 - **Feature removed** → delete its folder and fix or remove links that pointed to it.
 - **A paper changes how it uses a term** → check that term's entry, and update its definition or its list of feature papers.
@@ -139,7 +157,11 @@ Papers are **about** the code but must never **contain** the code. The reading e
 - Code snippets or excerpts
 - Function, class, method, variable, or type names written as code symbols
 - File paths, directory names, or line numbers
-- Language- or framework-specific implementation trivia
+- Names of database tables, columns, internal settings keys, or internal error codes
+- Language- or framework-specific implementation trivia (lock modes, protocol method names, status codes)
+- Anything in inline code formatting (backticks). If a word needs backticks, it is a code symbol; describe the concept instead
+
+**Describe the system as it is now, not its history.** A paper is not a changelog. Do not write issue or pull-request numbers, milestones, release names, or "this fix …". When a change adds a rule, write the rule where it belongs, at the altitude where it belongs, as if it was always there. The history lives in version control.
 
 Name concepts the way a user or designer would ("the option's *value source*", "the *parse loop*"), not the way the compiler would (`getOptionValueSource()`). If you feel the urge to paste code to explain something, draw a visual instead.
 
@@ -204,7 +226,7 @@ Every doc Cluedoc produces is a *paper* with YAML frontmatter (`title`, `sources
 2. **Abstract** — a short paragraph: what this part of the system is and why it exists.
 3. **Introduction** — the problem it solves and the context a reader needs to start.
 4. **Related Work** — hyperlinks to *other Cluedoc papers* that give the reader context. This is how the documentation forms a navigable graph.
-5. **Description** — the substance: how the subject works, its behavior, structure, and important details. Heavy use of visuals.
+5. **Description** — the substance, at the paper's altitude (see *Each level has its own altitude*). In a leaf: how the capability works, its rules, states, and failure cases. In a parent: its parts, how they work together, and one short paragraph per child that links to the child paper. Heavy use of visuals.
 6. **Conclusion** — what to take away; where the reader might go next.
 
 ## Visuals Are Mandatory

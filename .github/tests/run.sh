@@ -44,6 +44,10 @@ echo "== docs =="
 python3 "$HERE/links.py" "$ROOT" | sed 's/^/  /' || rc=1
 echo
 
+echo "== papers =="
+python3 "$HERE/papers.py" "$ROOT"/docs/examples/*/.cluedoc | sed 's/^/  /' || rc=1
+echo
+
 echo
 if [ "$rc" = 0 ]; then echo "all suites passed"; else echo "FAILURES"; fi
 exit "$rc"
