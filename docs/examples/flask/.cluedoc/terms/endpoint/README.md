@@ -27,9 +27,12 @@ Readers often mix up three things: the URL rule, the endpoint, and the view func
 ## Related Work
 
 - Parent: [Terms](../README.md) — This index lists all terms.
-- [Routing and URL Building](../../features/routing-and-url-building/README.md) — This paper describes how a match gives an endpoint, and how URL building starts from one.
-- [Blueprints](../../features/blueprints/README.md) — This paper describes how a blueprint adds its name to the start of each endpoint.
-- [Application and Request Lifecycle](../../features/application-and-request-lifecycle/README.md) — This paper shows where Flask calls the view function of the matched endpoint.
+- [Routing and URL Building](../../features/routing-and-url-building/README.md) — This paper describes how the endpoint connects matching and URL building.
+- [Route Registration](../../features/routing-and-url-building/route-registration/README.md) — This paper describes how a view function gets its endpoint.
+- [Request Matching](../../features/routing-and-url-building/request-matching/README.md) — This paper describes how a match gives an endpoint.
+- [URL Building](../../features/routing-and-url-building/url-building/README.md) — This paper describes how Flask builds a URL from an endpoint.
+- [Prefixes and Nesting](../../features/blueprints/prefixes-and-nesting/README.md) — This paper describes how a blueprint adds its name to the start of each endpoint.
+- [Request Pipeline](../../features/application-and-request-lifecycle/request-pipeline/README.md) — This paper shows where Flask calls the view function of the matched endpoint.
 
 ## Description
 

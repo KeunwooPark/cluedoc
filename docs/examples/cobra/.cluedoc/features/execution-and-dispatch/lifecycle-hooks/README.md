@@ -25,8 +25,9 @@ Cobra gives a set of named hooks that run in a fixed order around the main actio
 ## Related Work
 
 - Parent: [Execution & Dispatch](../README.md) shows how the dispatcher finds the target command before the run sequence starts.
-- [Cobra](../../../README.md) gives the overview of the framework.
-- [Flag Handling](../../flag-handling/README.md) shows the checks of required flags and flag groups, which occur between the hooks and the main action.
+- [Command Lookup](../command-lookup/README.md) shows how the dispatcher finds the target command.
+- [Error Reporting](../error-reporting/README.md) shows what the user sees when a hook returns an error.
+- [Flag Constraints](../../flag-handling/flag-constraints/README.md) shows the checks of required flags and flag groups, which occur between the hooks and the main action.
 - [Argument Validation](../../argument-validation/README.md) shows the check of positional arguments, which occurs before the first hook.
 
 ## Description
@@ -76,7 +77,7 @@ flowchart TD
     D2["traverse run hooks: hook A runs, then hook B runs"]
 ```
 
-**Hooks that can fail.** Each hook, and also the main action, has two forms. One form only runs. The other form can return an error. If the author defines both forms, the framework uses the form that can return an error. When a hook returns an error, the run sequence stops immediately. The error goes back to dispatch, and the later hooks and the main action do not run.
+**Hooks that can fail.** Each hook, and also the main action, has two forms. One form only runs. The other form can return an error. If the author defines both forms, the framework uses the form that can return an error. When a hook returns an error, the run sequence stops immediately. The later hooks and the main action do not run, and the error goes to [Error Reporting](../error-reporting/README.md).
 
 ```mermaid
 sequenceDiagram
@@ -97,4 +98,4 @@ sequenceDiagram
 
 The run sequence changes a command from one function into a sequence that the author can predict. The order is: start functions, argument check, persistent pre-run hook, pre-run hook, flag checks, and the main action. Then the post-run hook, the persistent post-run hook, and the end functions follow. If a hook returns an error, the sequence stops. With this order, the author can put shared preparation on a parent and specific work on a leaf.
 
-To see how the target command gets to this sequence, read [Execution & Dispatch](../README.md). To see the flag checks in the sequence, read [Flag Handling](../../flag-handling/README.md).
+To see how the target command gets to this sequence, read [Execution & Dispatch](../README.md). To see the flag checks in the sequence, read [Flag Constraints](../../flag-handling/flag-constraints/README.md).

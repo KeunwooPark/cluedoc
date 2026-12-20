@@ -33,7 +33,10 @@ Many papers must tell when a step occurs, for example the check of a required fl
   - [Execution & Dispatch](../../features/execution-and-dispatch/README.md)
   - [Lifecycle Hooks](../../features/execution-and-dispatch/lifecycle-hooks/README.md)
   - [Flag Handling](../../features/flag-handling/README.md)
+  - [Flag Constraints](../../features/flag-handling/flag-constraints/README.md)
   - [Argument Validation](../../features/argument-validation/README.md)
+  - [Help Command and Flags](../../features/help-and-usage/help-command-and-flags/README.md)
+  - [Help Text](../../features/help-and-usage/help-text/README.md)
 
 ## Description
 

@@ -12,15 +12,14 @@ sources:
 
 ```mermaid
 flowchart TD
-    RAW["words from the command line"] --> CM["Command Model<br/>the command tree"]
-    CM --> OP["Option Parsing<br/>the parse loop"]
-    OP --> VR["Value Sources<br/>the final option values"]
-    CM --> ARGS["Positional Arguments<br/>the operands"]
-    OP --> ERR["Error Handling<br/>messages and suggestions"]
-    ARGS --> ERR
-    CM --> LIFE["Action Lifecycle<br/>hooks and the action handler"]
-    CM --> HELP["Help Generation<br/>the help screen"]
-    LIFE --> DONE(["the program code runs"])
+    RAW["words from the command line"] --> CM["Command Model<br/>walk the command tree"]
+    CM -- "at each level" --> OP["Option Parsing<br/>options and their values"]
+    OP -- "operands" --> CM
+    CM -- "the selected command" --> ARGS["Positional Arguments<br/>the operands in their slots"]
+    ARGS --> DONE(["the action handler runs"])
+    OP -. "a mistake" .-> ERR["Error Handling<br/>messages and exit"]
+    ARGS -. "a mistake" .-> ERR
+    CM -. "the declarations" .-> HELP["Help Generation<br/>the help screen"]
 ```
 
 ## Abstract
@@ -35,15 +34,13 @@ Commander lets the author declare this structure instead. The author tells Comma
 
 ## Related Work
 
-This set of papers divides the framework by capability. Start here, then go down the tree:
+This set of papers divides the framework by capability. Each top-level feature is an overview, and its child papers hold the detail. Start here, then go down the tree:
 
-- [Command Model](./features/command-model/README.md) — how the author declares, nests, and dispatches commands.
-  - [Action Lifecycle](./features/command-model/action-lifecycle/README.md) — the [action handler](./terms/action-handler/README.md) and the [hooks](./terms/hook/README.md) that run around it.
-- [Option Parsing](./features/option-parsing/README.md) — the parse loop that finds options and their values.
-  - [Value Sources](./features/option-parsing/value-resolution/README.md) — where the final value of an option comes from.
+- [Command Model](./features/command-model/README.md) — how the author builds the command tree, and how a parse walks it to the command that runs.
+- [Option Parsing](./features/option-parsing/README.md) — how Commander finds options on the command line and sets their final values.
 - [Positional Arguments](./features/positional-arguments/README.md) — the [operands](./terms/operand/README.md) that a command uses, in their order.
 - [Help Generation](./features/help-generation/README.md) — the help screen that Commander makes from the declarations.
-- [Error Handling](./features/error-handling/README.md) — error messages, exit control, and suggestions.
+- [Error Handling](./features/error-handling/README.md) — error messages, suggestions, and control of the exit.
 
 The words that these papers use with a special meaning have their own entries:
 
@@ -65,46 +62,38 @@ flowchart LR
     P -. "help and version options" .-> P
 ```
 
-**The capabilities are around this idea.** The diagram shows three groups of capabilities. Each capability has its own paper.
+**The capabilities are around this idea.** Five top-level features do the work. The diagram shows the order in which they act on one command line.
 
 ```mermaid
-flowchart TD
-    subgraph Declaration
-      D1["declare commands"]
-      D2["declare options"]
-      D3["declare arguments"]
+sequenceDiagram
+    participant U as user
+    participant CM as Command Model
+    participant OP as Option Parsing
+    participant PA as Positional Arguments
+    participant EH as Error Handling
+    U->>CM: the words of the command line
+    loop each level of the tree
+        CM->>OP: parse the words of this level
+        OP-->>CM: option values, operands, unknown words
     end
-    subgraph Runtime
-      R1["parse loop"]
-      R2["resolve values"]
-      R3["dispatch and run"]
-    end
-    subgraph Support
-      S1["make help"]
-      S2["report errors"]
-    end
-    D1 --> R1
-    D2 --> R1
-    D3 --> R3
-    R1 --> R2
-    R2 --> R3
-    R1 --> S2
-    D1 --> S1
-    D2 --> S1
+    CM->>PA: fill the slots of the selected command
+    PA-->>CM: the arguments
+    CM->>CM: run the action handler
+    OP--)EH: a mistake
+    EH-->>U: a message and an exit code
 ```
 
-The table gives the function of each capability.
+The table gives the function of each top-level feature and the parts that its child papers describe.
 
-| Capability | Function |
-|---|---|
-| Parse loop | It reads the words one time, from left to right. It finds each option and sends an event with the value. |
-| Value sources | It sets the final value of each option from the command line, the environment, defaults, and [custom parsers](./terms/custom-parser/README.md). |
-| Positional arguments | It puts the operands into the declared argument slots. |
-| Dispatch | It selects the command that runs. Then it calls the action handler between the hooks. |
-| Help | It makes the help screen from the declarations, thus the help is always correct. |
-| Error handling | It changes each failure into a clear message with an exit code. It often adds a suggestion. |
+| Feature | Function | Parts |
+|---|---|---|
+| Command Model | It builds the command tree and selects the command that runs. | Declaration, dispatch, external subcommands, the action lifecycle |
+| Option Parsing | It finds the options and sets their final values. | Declaration, the parse loop, positional rules, value sources |
+| Positional Arguments | It puts the operands into the declared argument slots. | One paper |
+| Help Generation | It makes the help screen from the declarations. | Content, layout, display |
+| Error Handling | It changes each failure into a clear message with an exit code. | Error types, suggestions, exit control |
 
-Two of these capabilities share one tool. A custom parser changes the raw text of an option or an argument into a different value. A reader can start at any of these papers. The capabilities connect, but each paper is complete.
+Options and arguments share one tool. A [custom parser](./terms/custom-parser/README.md) changes the raw text of an option or an argument into a different value. Each top-level paper is an overview. Go down to its child papers for the rules and the failure cases.
 
 ## Conclusion
 

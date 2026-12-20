@@ -27,10 +27,14 @@ The action handler is where the real work of a program occurs. Commander's own g
 - Feature papers that use the term:
   - [Command Model](../../features/command-model/README.md)
   - [Action Lifecycle](../../features/command-model/action-lifecycle/README.md)
+  - [Dispatch](../../features/command-model/dispatch/README.md)
+  - [External Subcommands](../../features/command-model/external-subcommands/README.md)
+  - [Error Types](../../features/error-handling/error-types/README.md)
+  - [Help Content](../../features/help-generation/help-content/README.md)
+  - [Help Display](../../features/help-generation/help-display/README.md)
   - [Value Sources](../../features/option-parsing/value-resolution/README.md)
+  - [Option Checks](../../features/option-parsing/value-resolution/option-checks/README.md)
   - [Positional Arguments](../../features/positional-arguments/README.md)
-  - [Help Generation](../../features/help-generation/README.md)
-  - [Error Handling](../../features/error-handling/README.md)
 
 ## Description
 

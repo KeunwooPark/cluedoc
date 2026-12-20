@@ -19,7 +19,6 @@ flowchart TD
     ROOT --> ARGS["Argument Validation"]
     ROOT --> HELP["Help and Usage"]
     ROOT --> COMP["Shell Completion"]
-    EXEC --> HOOKS["Lifecycle Hooks"]
 ```
 
 ## Abstract
@@ -34,11 +33,10 @@ If each program does these tasks with its own code, the work is repeated and err
 
 ## Related Work
 
-This root paper is the parent of all the other papers. The papers that follow describe its capabilities:
+This root paper is the parent of all the other papers. The papers that follow are its children, one for each top-level capability. Five of them are overviews, and their child papers give the details. Argument Validation is one capability, and thus it has no child papers.
 
 - [Command Tree](./features/command-tree/README.md) shows how a program is a tree of commands.
 - [Execution & Dispatch](./features/execution-and-dispatch/README.md) shows how a line of words becomes a command that runs.
-- [Lifecycle Hooks](./features/execution-and-dispatch/lifecycle-hooks/README.md) shows the hooks that run before and after the main action.
 - [Flag Handling](./features/flag-handling/README.md) shows how flags get their scope and their constraints.
 - [Argument Validation](./features/argument-validation/README.md) shows the rules for positional arguments.
 - [Help & Usage](./features/help-and-usage/README.md) shows the documentation that the framework makes.
@@ -73,7 +71,7 @@ flowchart LR
 
 **The command tree.** The structure of a program is a tree of commands. The root command is the program. Each command below the root can have subcommands, to the depth that the design needs. [Command Tree](./features/command-tree/README.md) describes this structure.
 
-**Dispatch.** When the program starts, the dispatcher walks the tree with the words that the user typed. It finds the deepest command that matches the words. This command is the [target command](./terms/target-command/README.md), and the other words go to it. Then the target command runs its [run sequence](./terms/run-sequence/README.md): checks and hooks around the main action. [Execution & Dispatch](./features/execution-and-dispatch/README.md) and its child paper, [Lifecycle Hooks](./features/execution-and-dispatch/lifecycle-hooks/README.md), describe these steps.
+**Dispatch.** When the program starts, the dispatcher walks the tree with the words that the user typed. It finds the deepest command that matches the words. This command is the [target command](./terms/target-command/README.md), and the other words go to it. Then the target command runs its [run sequence](./terms/run-sequence/README.md): checks and hooks around the main action. [Execution & Dispatch](./features/execution-and-dispatch/README.md) describes these steps.
 
 **Flags.** A [flag](./terms/flag/README.md) is a named option, for example a switch for more output. A [local flag](./terms/flag/local-flag/README.md) belongs to one command. A [persistent flag](./terms/flag/persistent-flag/README.md) applies to its command and to all the commands below it. The framework parses the flags and checks the required flags. It also checks *flag groups*, which are rules about which flags can occur together. [Flag Handling](./features/flag-handling/README.md) describes flags.
 

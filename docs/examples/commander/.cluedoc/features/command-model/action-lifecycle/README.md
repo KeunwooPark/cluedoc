@@ -32,10 +32,11 @@ The lifecycle solves this problem with fixed points around the run of a command.
 
 ## Related Work
 
-- Parent: [Command Model](../README.md) — how Commander selects the command that runs.
+- Parent: [Command Model](../README.md) — the parts of the command model and how they work together.
+- The walk that selects the command that runs and calls the pre-subcommand hooks: [Dispatch](../dispatch/README.md).
 - The option values that the action handler gets: [Value Sources](../../option-parsing/value-resolution/README.md).
 - The arguments that the action handler gets: [Positional Arguments](../../positional-arguments/README.md).
-- The full system: [Commander.js](../../../README.md).
+- The alternative for a subcommand that is a separate program: [External Subcommands](../external-subcommands/README.md).
 
 ## Description
 
@@ -88,4 +89,4 @@ If all steps are synchronous, the full run is synchronous. If one step is asynch
 
 ## Conclusion
 
-The action lifecycle is a fixed sequence of steps with a constant order. The sequence is the pre-subcommand hook, the pre-action hooks, the action handler, and the post-action hooks. Hooks from all ancestors nest around the run, and asynchronous steps do not change the order. To learn how Commander selects the command that runs, go back to the [Command Model](../README.md). To learn where the option values come from, read [Value Sources](../../option-parsing/value-resolution/README.md).
+The action lifecycle is a fixed sequence of steps with a constant order. The sequence is the pre-subcommand hook, the pre-action hooks, the action handler, and the post-action hooks. Hooks from all ancestors nest around the run, and asynchronous steps do not change the order. To learn how Commander selects the command that runs, read [Dispatch](../dispatch/README.md). To learn where the option values come from, read [Value Sources](../../option-parsing/value-resolution/README.md).

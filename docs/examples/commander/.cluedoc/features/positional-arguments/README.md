@@ -28,11 +28,12 @@ The reader must know one difference. Commander finds an option by its name, and 
 ## Related Work
 
 - Parent: [Commander.js](../../README.md) — the place of the operands in the full flow.
-- The parse loop that keeps the operands: [Option Parsing](../option-parsing/README.md).
-- The same custom parser and choice list for options: [Value Sources](../option-parsing/value-resolution/README.md).
+- The parse loop that keeps the operands: [Parse Loop](../option-parsing/parse-loop/README.md).
+- The same custom parser and choice list for options: [Value Processing](../option-parsing/value-resolution/value-processing/README.md).
 - The [action handler](../../terms/action-handler/README.md) that gets the arguments: [Action Lifecycle](../command-model/action-lifecycle/README.md).
-- The messages for too few or too many operands: [Error Handling](../error-handling/README.md).
-- The arguments section and the usage line of the help screen: [Help Generation](../help-generation/README.md).
+- The walk that decides which command fills its slots: [Dispatch](../command-model/dispatch/README.md).
+- The messages for too few or too many operands: [Error Types](../error-handling/error-types/README.md).
+- The arguments section and the usage line of the help screen: [Help Content](../help-generation/help-content/README.md).
 
 ## Description
 
@@ -95,4 +96,4 @@ flowchart LR
 
 ## Conclusion
 
-Commander finds positional arguments by their position, not by a name. It fills required, optional, and variadic slots from left to right with the operands from the parse loop. Custom parsers and choice lists change and check the values, as they do for options. A count check makes sure that the argument list is correct before the action handler runs. See [Option Parsing](../option-parsing/README.md) to learn how the parse loop separates operands from options. See [Value Sources](../option-parsing/value-resolution/README.md) for the custom parser that arguments also use.
+Commander finds positional arguments by their position, not by a name. It fills required, optional, and variadic slots from left to right with the operands from the parse loop. Custom parsers and choice lists change and check the values, as they do for options. A count check makes sure that the argument list is correct before the action handler runs. See the [Parse Loop](../option-parsing/parse-loop/README.md) to learn how Commander separates operands from options. See [Value Processing](../option-parsing/value-resolution/value-processing/README.md) for the custom parser that options also use.

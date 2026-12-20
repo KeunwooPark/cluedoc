@@ -37,7 +37,7 @@ The main design idea of Flask is the [context](./terms/context/README.md). While
 
 ## Related Work
 
-This is the root paper. The child papers describe the main features of Flask:
+This is the root paper. The child papers describe the main features of Flask. Each of them links to its own child papers, which give the rules of each part:
 
 - [Application and Request Lifecycle](./features/application-and-request-lifecycle/README.md) — This paper describes the application object and the request pipeline.
 - [Routing and URL Building](./features/routing-and-url-building/README.md) — This paper describes how Flask matches a URL to a view function and builds URLs.
@@ -86,28 +86,35 @@ Flask also includes two smaller integrations. The first integration is a templat
 
 Both integrations use the same application object. The command-line tool pushes an application context for each command. Thus both integrations can use the same context proxies.
 
+The feature tree goes down in levels. Each top-level feature has a paper that names its parts, and each part has its own paper with the rules. The mind map shows the parts of each top-level feature.
+
 ```mermaid
 mindmap
   root((Flask))
     Lifecycle
-      Request pipeline
-      Response normalization
-      Error handlers
+      Request Pipeline
+      Request and Response Objects
+      Error Handling
     Routing
-      Route table
-      URL building
+      Route Registration
+      Request Matching
+      URL Building
     Context
-      Context proxies
-      Shared namespace
+      Context Push and Pop
+      Proxy Lookup
+      Context Copy and Streaming
     Blueprints
-      Deferred steps
-      Nested blueprints
+      Deferred Registration
+      Prefixes and Nesting
+      Blueprint Scope
     Sessions
-      Signed cookie
-      Session interface
+      Session Open
+      Session Save
+      Signed Cookie Format
     Configuration
-      Configuration store
-      Load sources
+      Built-in Settings
+      Load Sources
+      Instance Folder
 ```
 
 Flask has a default for most behavior, and you can replace most parts. For example, you can replace the session interface, the request class, and the response class. Flask uses explicit registration in the setup phase. It uses a predictable order in the serving phase. Thus a small script and a large application use the same base.

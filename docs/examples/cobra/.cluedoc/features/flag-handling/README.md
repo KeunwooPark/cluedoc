@@ -7,119 +7,76 @@ sources:
 ---
 
 ```mermaid
-flowchart TD
-    R["root: --verbose (persistent flag)"] --> C["server: --output (local flag)"]
-    R --> C2["config: no flags"]
-    C --> V1["server accepts --verbose and --output"]
-    C2 --> V2["config accepts --verbose only"]
+flowchart LR
+    TREE["command tree
+    (flags declared on each command)"] --> SCOPE["Flag Scopes:
+    which flags a command accepts"]
+    SCOPE --> PARSE["Flag Parsing:
+    words become flag values
+    and positional arguments"]
+    PARSE --> CONS["Flag Constraints:
+    required flags and flag groups"]
+    CONS --> RUN["main action"]
 ```
 
 ## Abstract
 
-A [flag](../../terms/flag/README.md) is a named option that the user sets on a command. Examples are a switch for more output and the path of an output file. Cobra puts each flag in a scope.
-
-A [local flag](../../terms/flag/local-flag/README.md) belongs to one command. A [persistent flag](../../terms/flag/persistent-flag/README.md) applies to the command that declares it and to all commands below that command. The framework also checks constraints on flags. A flag can be a *required flag*, and a *flag group* can link a set of flags with a rule. This paper describes how the framework puts flags in scopes, merges them, and checks them.
+A [flag](../../terms/flag/README.md) is a named option that the user sets on a command. Flag Handling is the part of Cobra that decides which flags a command accepts, reads their values from the typed words, and checks the rules about them. It has three parts: flag scopes, flag parsing, and flag constraints. This paper shows how the three parts work together. Each part has its own child paper with its rules.
 
 ## Introduction
 
-Flags have two natural scopes. Some flags are for one action only, for example the name of an output file. Other flags are for all actions, for example a switch for more output. If a framework has only flags for one command, the author must declare the general flags again on each command. If a framework has only flags for the full program, the author cannot give a flag to one command only.
+Flags have two natural scopes. Some flags are for one action only, for example the name of an output file. Other flags are for all actions, for example a switch for more output. A framework must support both scopes, or the author must declare the same flag again on each command.
 
-Cobra gives both scopes. Each command has a set of local flags and a separate set of persistent flags. When a command runs, the framework merges three sets of flags. These sets are the local flags of the command, its own persistent flags, and the persistent flags of all its ancestors. Real programs also have rules about which flags can occur together. The framework can check these rules, and thus the author does not write the checks.
+A framework must also do two more tasks. It must separate the flags from the positional arguments in the typed words. And it must check the rules that real programs have, for example "this flag is necessary" or "these two flags cannot occur together". Cobra does these three tasks for the author. The author only declares the flags and the rules.
 
 ## Related Work
 
 - Parent: [Cobra](../../README.md) gives the overview of the framework.
+- Child: [Flag Scopes](./flag-scopes/README.md) shows how a command gets its set of flags from its own declarations and from its ancestors.
+- Child: [Flag Parsing](./flag-parsing/README.md) shows how the parser reads the words and what options change the parse.
+- Child: [Flag Constraints](./flag-constraints/README.md) shows the checks of required flags and flag groups.
+- [Command Tree](../command-tree/README.md) shows the structure that carries the flags from parent to child.
 - [Execution & Dispatch](../execution-and-dispatch/README.md) shows how the dispatcher skips flags while it finds the target command.
-- [Lifecycle Hooks](../execution-and-dispatch/lifecycle-hooks/README.md) shows where the checks of required flags and flag groups occur in the run sequence.
-- [Argument Validation](../argument-validation/README.md) shows the rules for the positional arguments that remain after the flags.
-- [Help & Usage](../help-and-usage/README.md) shows how help lists the flags of each scope.
-- [Shell Completion](../shell-completion/README.md) shows how the shell completes flag names and flag values.
+- [Lifecycle Hooks](../execution-and-dispatch/lifecycle-hooks/README.md) shows where the flag checks occur in the run sequence.
+- [Argument Validation](../argument-validation/README.md) shows the rules for the positional arguments that remain after the parse.
+- [Help Text](../help-and-usage/help-text/README.md) shows how help lists the flags of each scope.
+- [Candidate Selection](../shell-completion/completion-engine/candidate-selection/README.md) shows how the shell suggests flag names and flag values.
 
 ## Description
 
-**Three views of the flags of a command.** The framework can show the flags of a command in three views:
+**The three parts.** Each part answers one question about the flags of a command. The table shows the questions and the time when each part does its work.
 
-- The *declared flags* are all the flags that the command declares itself. This view contains its local flags and its own persistent flags.
-- The [inherited flags](../../terms/flag/persistent-flag/inherited-flag/README.md) are the persistent flags that come from the ancestors of the command.
-- The *merged flag set* contains the declared flags and the inherited flags. The parser uses this set.
+| Part | Question | When it works |
+|---|---|---|
+| Flag scopes | Which flags does this command accept? | When the author declares flags, and again before each parse |
+| Flag parsing | Which words are flags, and what are their values? | When the target command starts |
+| Flag constraints | Is this combination of flags correct? | In the run sequence, just before the main action |
 
-If a declared flag has the same name as an inherited flag, the declared flag hides the inherited flag. The framework makes the merged flag set when it needs it, and it keeps the result for later use.
-
-```mermaid
-flowchart LR
-    subgraph SCOPE ["Flags that a command parses"]
-    L["local flags"]
-    P["own persistent flags"]
-    I["inherited flags
-    (persistent flags of ancestors)"]
-    end
-    L --> D["declared flags"]
-    P --> D
-    D --> M["merged flag set"]
-    I --> M
-```
-
-**Process-wide flags.** A program can also register flags in one process-wide flag set. The framework adds these flags to the persistent flags of the [root command](../../terms/root-command/README.md). Thus, they apply to all commands.
-
-**Flag parsing.** When the [target command](../../terms/target-command/README.md) runs, it gives the words from dispatch to its merged flag set. The parser takes out the flags that it knows and their values. The words that are left are the positional arguments. The list that follows shows the parse options:
-
-- A double dash stops the parse, and all words after it are positional arguments.
-- A command can turn off flag parsing. Then all words go to the command as positional arguments, and the framework does not check the flag constraints. This setting is useful when a command wraps a different program.
-- A command can ignore errors about unknown flags.
-- A command can set an error function that changes the error when the parse fails. Its children use the same function, if they do not set their own function.
-
-If the user sets a deprecated flag, the parser shows a warning but continues.
-
-**Required flags.** The author can mark a local flag or a persistent flag as a required flag. A required persistent flag is required on each command below it too. After the pre-run hook, the framework checks that the user set all required flags. If the user did not set one or more required flags, the framework stops before the main action. The error message gives the names of all these flags.
-
-**Flag groups.** A flag group links a set of flags of one command with a rule. There are three types of rule. One flag can be a member of many groups.
-
-```mermaid
-flowchart TD
-    subgraph RT ["Required together"]
-    A1["If the user sets one flag,
-    the user must set all flags"]
-    end
-    subgraph OR ["One required"]
-    A2["The user must set
-    one or more flags"]
-    end
-    subgraph ME ["Mutually exclusive"]
-    A3["The user can set
-    one flag or no flag"]
-    end
-```
-
-The author must declare all flags of a group before the group itself. If a flag name in a group is unknown, the program stops with an error. The framework checks flag groups immediately after the required flags, in the [run sequence](../../terms/run-sequence/README.md). The order of the checks is as follows:
-
-1. The "required together" groups.
-2. The "one required" groups.
-3. The "mutually exclusive" groups.
-
-The framework stops at the first group that fails. The error message gives the names of the flags in that group.
+**The main flow.** The flow goes from the tree to the main action. The author declares flags on the commands of the tree. When the dispatcher finds the [target command](../../terms/target-command/README.md), that command collects its flags into one set. Then the parser reads the other words with this set. The parser sets the flag values and leaves the positional arguments. Last, the [run sequence](../../terms/run-sequence/README.md) checks the constraints before the main action starts.
 
 ```mermaid
 sequenceDiagram
-    participant U as user input
-    participant P as parser
-    participant V as checks
-    U->>P: --output out.txt extra1 extra2
-    P-->>V: flags parsed, positional arguments are extra1 and extra2
-    V->>V: Are all required flags set?
-    V->>V: Do all flag groups obey their rules?
-    V-->>U: continue, or show the rule that failed
+    participant D as dispatch
+    participant S as flag scopes
+    participant P as flag parsing
+    participant C as flag constraints
+    participant M as main action
+    D->>S: target command "start"
+    S-->>P: merged flag set of "start"
+    P->>P: read "--port 80 extra"
+    P-->>C: port is set, positional argument is "extra"
+    C->>C: required flags and flag groups
+    C-->>M: all rules pass
 ```
 
-**Flag groups in shell completion.** Shell completion also uses the flag groups. The framework changes the suggestions as follows:
+**Flag scopes.** A [local flag](../../terms/flag/local-flag/README.md) belongs to one command. A [persistent flag](../../terms/flag/persistent-flag/README.md) applies to its command and to all commands below it. Before a parse, the target command merges its own flags with the persistent flags of its ancestors. A flag that the command declares hides an [inherited flag](../../terms/flag/persistent-flag/inherited-flag/README.md) with the same name. [Flag Scopes](./flag-scopes/README.md) describes the three views of the flags of a command, the process-wide flag set, and the normalization of flag names.
 
-- If the user sets one flag of a "required together" group, the shell suggests the other flags of the group first.
-- If the user sets no flag of a "one required" group, the shell suggests all flags of the group first.
-- If the user sets one flag of a "mutually exclusive" group, the shell does not suggest the other flags of the group.
+**Flag parsing.** The parser reads the words that dispatch gives to the target command. It takes out the flags and their values, and the words that remain are the positional arguments. A command can change the parse: it can turn the parse off, ignore unknown flags, or change the parse error. [Flag Parsing](./flag-parsing/README.md) describes these options and the warnings for deprecated flags.
 
-**Names of flags.** A flag can have a short name of one letter in addition to its full name. A program can also set a *normalization function*, which changes different spellings of a flag name into one name. When the author sets this function on a command, it applies to that command and to all commands below it.
+**Flag constraints.** A flag can be a required flag, and a flag group can link a set of flags with a rule. The framework checks these constraints after the pre-run hook and before the main action. If a check fails, the main action does not start. [Flag Constraints](./flag-constraints/README.md) describes the three kinds of flag group, the order of the checks, and the error messages.
+
+**Other features that read the flags.** The flags of a command are data for other parts of the framework too. Help lists the declared flags and the inherited flags in two sections. Shell completion suggests flag names, and it uses the required flags and the flag groups to order or hide the suggestions. The dispatcher must also know which flags take a value, so that it does not read a flag value as a command word.
 
 ## Conclusion
 
-Flag Handling has two parts: scope and constraint. The scope sets which flags a command accepts. These flags are its declared flags and all the persistent flags that come down its branch. The constraints set which combinations of flags are correct. The framework checks required flags and flag groups before the main action.
-
-To see the rules for the positional arguments, read [Argument Validation](../argument-validation/README.md). To see how the shell completes flags, read [Shell Completion](../shell-completion/README.md).
+Flag Handling has three parts in one flow. The scopes decide which flags a command accepts. The parser reads the words with these flags. The constraints check the result before the main action. To learn which flags a command accepts, start with [Flag Scopes](./flag-scopes/README.md). To learn why a command rejects a combination of flags, read [Flag Constraints](./flag-constraints/README.md).

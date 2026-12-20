@@ -5,21 +5,21 @@
       "name": "Commander.js",
       "repo": "tj/commander.js",
       "description": "JavaScript · the CLI argument parser. Command model, the option parse loop, value resolution, positional arguments, help generation, and error handling.",
-      "papers": 16
+      "papers": 31
     },
     {
       "slug": "flask",
       "name": "Flask",
       "repo": "pallets/flask",
       "description": "Python · the micro web framework. Application & request lifecycle, routing, the context system, blueprints, sessions, and configuration.",
-      "papers": 14
+      "papers": 34
     },
     {
       "slug": "cobra",
       "name": "Cobra",
       "repo": "spf13/cobra",
       "description": "Go · the CLI framework. Command tree, execution & dispatch, lifecycle hooks, flag handling, argument validation, help/usage, and shell completion.",
-      "papers": 16
+      "papers": 34
     }
   ]
 }

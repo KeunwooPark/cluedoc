@@ -27,6 +27,7 @@ Hooks let an author put shared setup and cleanup code on one command, often the 
 - Feature papers that use the term:
   - [Command Model](../../features/command-model/README.md)
   - [Action Lifecycle](../../features/command-model/action-lifecycle/README.md)
+  - [Dispatch](../../features/command-model/dispatch/README.md)
 
 ## Description
 

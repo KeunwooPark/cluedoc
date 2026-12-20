@@ -30,12 +30,24 @@ Each Cobra program has exactly one root command. Its name is the program name in
 - Parent: [Terms](../README.md) is the index of all terms.
 - Feature papers that use this term:
   - [Command Tree](../../features/command-tree/README.md)
+  - [Command Names](../../features/command-tree/command-names/README.md)
+  - [Command Visibility and Groups](../../features/command-tree/command-visibility-and-groups/README.md)
+  - [Inherited Settings](../../features/command-tree/inherited-settings/README.md)
   - [Execution & Dispatch](../../features/execution-and-dispatch/README.md)
+  - [Command Lookup](../../features/execution-and-dispatch/command-lookup/README.md)
+  - [Command Suggestions](../../features/execution-and-dispatch/command-suggestions/README.md)
+  - [Error Reporting](../../features/execution-and-dispatch/error-reporting/README.md)
   - [Lifecycle Hooks](../../features/execution-and-dispatch/lifecycle-hooks/README.md)
-  - [Flag Handling](../../features/flag-handling/README.md)
+  - [Flag Scopes](../../features/flag-handling/flag-scopes/README.md)
   - [Argument Validation](../../features/argument-validation/README.md)
   - [Help & Usage](../../features/help-and-usage/README.md)
+  - [Help Command and Flags](../../features/help-and-usage/help-command-and-flags/README.md)
+  - [Template Customization](../../features/help-and-usage/template-customization/README.md)
   - [Shell Completion](../../features/shell-completion/README.md)
+  - [Completion Engine](../../features/shell-completion/completion-engine/README.md)
+  - [Active Help](../../features/shell-completion/completion-engine/active-help/README.md)
+  - [Completion Directives](../../features/shell-completion/completion-engine/completion-directives/README.md)
+  - [Completion Scripts](../../features/shell-completion/completion-scripts/README.md)
 
 ## Description
 

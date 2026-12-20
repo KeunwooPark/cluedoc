@@ -27,8 +27,9 @@ Some code needs the current application but does not handle a web request. Examp
 
 - Parent: [Context](../README.md) — This entry compares the application context with the request context.
 - [Request Context](../request-context/README.md) — This entry describes the other form of the context.
-- [The Context System](../../../features/the-context-system/README.md) — This paper describes the push, the pop, and the teardown of each context.
-- [Routing and URL Building](../../../features/routing-and-url-building/README.md) — This paper describes URL building outside a request, which needs the server name.
+- [The Context System](../../../features/the-context-system/README.md) — This paper describes which objects each form of the context holds.
+- [Proxy Lookup](../../../features/the-context-system/proxy-lookup/README.md) — This paper describes which context proxies work in an application context.
+- [URL Building](../../../features/routing-and-url-building/url-building/README.md) — This paper describes URL building outside a request, which needs the server name.
 - [Configuration](../../../features/configuration/README.md) — This paper describes the configuration, which code can read in an application context.
 
 ## Description

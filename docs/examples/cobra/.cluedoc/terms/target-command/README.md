@@ -25,11 +25,19 @@ A Cobra program has many commands, but one line of words runs only one of them. 
 - Parent: [Terms](../README.md) is the index of all terms.
 - Feature papers that use this term:
   - [Command Tree](../../features/command-tree/README.md)
+  - [Inherited Settings](../../features/command-tree/inherited-settings/README.md)
   - [Execution & Dispatch](../../features/execution-and-dispatch/README.md)
+  - [Command Lookup](../../features/execution-and-dispatch/command-lookup/README.md)
+  - [Error Reporting](../../features/execution-and-dispatch/error-reporting/README.md)
   - [Lifecycle Hooks](../../features/execution-and-dispatch/lifecycle-hooks/README.md)
   - [Flag Handling](../../features/flag-handling/README.md)
+  - [Flag Constraints](../../features/flag-handling/flag-constraints/README.md)
+  - [Flag Parsing](../../features/flag-handling/flag-parsing/README.md)
   - [Argument Validation](../../features/argument-validation/README.md)
+  - [Help Text](../../features/help-and-usage/help-text/README.md)
   - [Shell Completion](../../features/shell-completion/README.md)
+  - [Completion Engine](../../features/shell-completion/completion-engine/README.md)
+  - [Completion Directives](../../features/shell-completion/completion-engine/completion-directives/README.md)
 
 ## Description
 
