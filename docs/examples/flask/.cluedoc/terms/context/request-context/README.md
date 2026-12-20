@@ -25,10 +25,13 @@ The view functions and the hooks of a request read the request and the session. 
 
 - Parent: [Context](../README.md) — This entry compares the request context with the application context.
 - [Application Context](../application-context/README.md) — This entry describes the other form of the context.
-- [The Context System](../../../features/the-context-system/README.md) — This paper describes the push, the pop, and the copy of a context.
-- [Application and Request Lifecycle](../../../features/application-and-request-lifecycle/README.md) — This paper shows where the request pipeline pushes and pops the request context.
-- [Routing and URL Building](../../../features/routing-and-url-building/README.md) — This paper describes the route match at the first push.
-- [Sessions and Secure Cookies](../../../features/sessions-and-secure-cookies/README.md) — This paper describes how the request context opens the session.
+- [The Context System](../../../features/the-context-system/README.md) — This paper describes which objects each form of the context holds.
+- [Proxy Lookup](../../../features/the-context-system/proxy-lookup/README.md) — This paper describes the request proxy and the session proxy, which need a request context.
+- [Context Copy and Streaming](../../../features/the-context-system/context-copy-and-streaming/README.md) — This paper describes how a request context goes to another task or a streamed response.
+- [Request Pipeline](../../../features/application-and-request-lifecycle/request-pipeline/README.md) — This paper shows where a request pushes and pops its request context.
+- [Request Matching](../../../features/routing-and-url-building/request-matching/README.md) — This paper describes the route match at the first push.
+- [URL Building](../../../features/routing-and-url-building/url-building/README.md) — This paper describes why a URL is a path only in a request context.
+- [Session Open](../../../features/sessions-and-secure-cookies/session-open/README.md) — This paper describes how the request context opens the session.
 
 ## Description
 

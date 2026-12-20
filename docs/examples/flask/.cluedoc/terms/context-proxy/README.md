@@ -25,9 +25,10 @@ Flask code reads "the current request" or "the current application" without a pa
 
 - Parent: [Terms](../README.md) — This index lists all terms.
 - [Context](../context/README.md) — This entry describes the object that a context proxy reads from.
-- [The Context System](../../features/the-context-system/README.md) — This paper describes how each task gets its own active context.
+- [Proxy Lookup](../../features/the-context-system/proxy-lookup/README.md) — This paper describes how each context proxy finds the active context of the current task.
+- [Context Copy and Streaming](../../features/the-context-system/context-copy-and-streaming/README.md) — This paper describes how the context proxies work in another task.
 - [Application and Request Lifecycle](../../features/application-and-request-lifecycle/README.md) — This paper shows when the context proxies are available in a request.
-- [Sessions and Secure Cookies](../../features/sessions-and-secure-cookies/README.md) — This paper describes the session, which your code reads through a context proxy.
+- [Session Open](../../features/sessions-and-secure-cookies/session-open/README.md) — This paper describes how the session proxy sets the accessed flag.
 - [Configuration](../../features/configuration/README.md) — This paper describes how code reads the configuration through the context proxy for the current application.
 
 ## Description

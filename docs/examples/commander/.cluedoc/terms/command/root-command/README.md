@@ -27,6 +27,11 @@ Each parse starts at the root command, thus the overview of the framework depend
 - Feature papers that use the term:
   - [Command Model](../../../features/command-model/README.md)
   - [Action Lifecycle](../../../features/command-model/action-lifecycle/README.md)
+  - [Command Declaration](../../../features/command-model/command-declaration/README.md)
+  - [Dispatch](../../../features/command-model/dispatch/README.md)
+  - [External Subcommands](../../../features/command-model/external-subcommands/README.md)
+  - [Help Display](../../../features/help-generation/help-display/README.md)
+  - [Option Checks](../../../features/option-parsing/value-resolution/option-checks/README.md)
 
 ## Description
 

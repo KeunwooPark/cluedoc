@@ -28,9 +28,10 @@ Cobra does these checks for the author. An argument rule is a check that gets th
 - Parent: [Cobra](../../README.md) gives the overview of the framework.
 - [Execution & Dispatch](../execution-and-dispatch/README.md) shows how dispatch gives the words that this check examines.
 - [Lifecycle Hooks](../execution-and-dispatch/lifecycle-hooks/README.md) shows where this check occurs in the run sequence.
-- [Flag Handling](../flag-handling/README.md) shows how the parser removes the flags before this check.
-- [Shell Completion](../shell-completion/README.md) shows how the list of permitted values also gives suggestions in the shell.
-- [Help & Usage](../help-and-usage/README.md) shows the usage text that the framework shows after a failed check.
+- [Command Suggestions](../execution-and-dispatch/command-suggestions/README.md) shows how the framework finds the near command name that some error messages give.
+- [Flag Parsing](../flag-handling/flag-parsing/README.md) shows how the parser removes the flags before this check.
+- [Candidate Selection](../shell-completion/completion-engine/candidate-selection/README.md) shows how the list of permitted values also gives suggestions in the shell.
+- [Help Text](../help-and-usage/help-text/README.md) shows the usage text that the framework shows after a failed check.
 
 ## Description
 
@@ -92,4 +93,4 @@ Because of this default, a program shows a clear error when the user types a wro
 
 Argument validation changes a repeated task into one declaration. The author selects a rule for the number of arguments and a rule for the permitted values. The author can combine rules for compound expectations. Then the framework applies the rule before the hooks and the main action run. If the author declares no rule, a default check still finds wrong command names at the root.
 
-To see how the parser removes the flags first, read [Flag Handling](../flag-handling/README.md). To see how a command shows what it expects, read [Help & Usage](../help-and-usage/README.md).
+To see how the parser removes the flags first, read [Flag Parsing](../flag-handling/flag-parsing/README.md). To see how a command shows what it expects, read [Help Text](../help-and-usage/help-text/README.md).

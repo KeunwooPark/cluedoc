@@ -30,11 +30,13 @@ Hooks let your code run before and after each view function without a change to 
 
 - Parent: [Terms](../README.md) — This index lists all terms.
 - [Context](../context/README.md) — This entry describes the context, whose pop runs the teardown hooks.
-- [Application and Request Lifecycle](../../features/application-and-request-lifecycle/README.md) — This paper gives the full order of the hooks in the request pipeline.
-- [Blueprints](../../features/blueprints/README.md) — This paper describes hooks with the scope of one blueprint.
-- [Routing and URL Building](../../features/routing-and-url-building/README.md) — This paper describes why the before-request hooks also run for a request that gets a 404 error.
-- [The Context System](../../features/the-context-system/README.md) — This paper describes the teardown at the last pop of a context.
-- [Sessions and Secure Cookies](../../features/sessions-and-secure-cookies/README.md) — This paper describes the session save, which comes after the after-request hooks.
+- [Request Pipeline](../../features/application-and-request-lifecycle/request-pipeline/README.md) — This paper gives the full order of the hooks in a request.
+- [Error Handling](../../features/application-and-request-lifecycle/error-handling/README.md) — This paper describes the error handlers, which are not hooks.
+- [Blueprint Scope](../../features/blueprints/blueprint-scope/README.md) — This paper describes hooks with the scope of one blueprint.
+- [Deferred Registration](../../features/blueprints/deferred-registration/README.md) — This paper describes how a blueprint keeps its hooks until registration.
+- [Request Matching](../../features/routing-and-url-building/request-matching/README.md) — This paper describes why the before-request hooks also run for a request that gets a 404 error.
+- [Context Push and Pop](../../features/the-context-system/context-push-and-pop/README.md) — This paper describes the teardown at the last pop of a context.
+- [Session Save](../../features/sessions-and-secure-cookies/session-save/README.md) — This paper describes the session save, which comes after the after-request hooks.
 
 ## Description
 

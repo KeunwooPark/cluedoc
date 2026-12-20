@@ -29,9 +29,14 @@ Options and positional arguments both use custom parsers, thus several papers us
 - Parent: [Terms](../README.md) — the index of all entries.
 - Feature papers that use the term:
   - [Action Lifecycle](../../features/command-model/action-lifecycle/README.md)
-  - [Value Sources](../../features/option-parsing/value-resolution/README.md)
-  - [Positional Arguments](../../features/positional-arguments/README.md)
   - [Error Handling](../../features/error-handling/README.md)
+  - [Error Types](../../features/error-handling/error-types/README.md)
+  - [Option Parsing](../../features/option-parsing/README.md)
+  - [Option Declaration](../../features/option-parsing/option-declaration/README.md)
+  - [Value Sources](../../features/option-parsing/value-resolution/README.md)
+  - [Source Priority](../../features/option-parsing/value-resolution/source-priority/README.md)
+  - [Value Processing](../../features/option-parsing/value-resolution/value-processing/README.md)
+  - [Positional Arguments](../../features/positional-arguments/README.md)
 
 ## Description
 

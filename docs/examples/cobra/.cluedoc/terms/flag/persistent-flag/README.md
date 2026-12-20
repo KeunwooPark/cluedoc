@@ -26,9 +26,12 @@ Some flags are for all actions of a program, for example a switch for more outpu
 - Child: [Inherited Flag](./inherited-flag/README.md) defines a persistent flag as a command below sees it.
 - Feature papers that use this term:
   - [Command Tree](../../../features/command-tree/README.md)
+  - [Inherited Settings](../../../features/command-tree/inherited-settings/README.md)
   - [Lifecycle Hooks](../../../features/execution-and-dispatch/lifecycle-hooks/README.md)
   - [Flag Handling](../../../features/flag-handling/README.md)
-  - [Help & Usage](../../../features/help-and-usage/README.md)
+  - [Flag Constraints](../../../features/flag-handling/flag-constraints/README.md)
+  - [Flag Scopes](../../../features/flag-handling/flag-scopes/README.md)
+  - [Help Text](../../../features/help-and-usage/help-text/README.md)
 
 ## Description
 

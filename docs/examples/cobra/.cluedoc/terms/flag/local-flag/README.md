@@ -25,10 +25,12 @@ Most flags belong to one action only, for example the path of an output file for
 
 - Parent: [Flag](../README.md) compares the three scopes of a flag.
 - Feature papers that use this term:
-  - [Execution & Dispatch](../../../features/execution-and-dispatch/README.md)
+  - [Command Lookup](../../../features/execution-and-dispatch/command-lookup/README.md)
   - [Flag Handling](../../../features/flag-handling/README.md)
-  - [Help & Usage](../../../features/help-and-usage/README.md)
-  - [Shell Completion](../../../features/shell-completion/README.md)
+  - [Flag Constraints](../../../features/flag-handling/flag-constraints/README.md)
+  - [Flag Scopes](../../../features/flag-handling/flag-scopes/README.md)
+  - [Help Text](../../../features/help-and-usage/help-text/README.md)
+  - [Candidate Selection](../../../features/shell-completion/completion-engine/candidate-selection/README.md)
 
 ## Description
 

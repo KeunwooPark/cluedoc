@@ -26,8 +26,10 @@ An inherited flag is not a different type of flag. It is a persistent flag, as a
 - Parent: [Persistent Flag](../README.md) defines the flag that the ancestor declares.
 - Feature papers that use this term:
   - [Flag Handling](../../../../features/flag-handling/README.md)
-  - [Help & Usage](../../../../features/help-and-usage/README.md)
-  - [Shell Completion](../../../../features/shell-completion/README.md)
+  - [Flag Scopes](../../../../features/flag-handling/flag-scopes/README.md)
+  - [Document Generation](../../../../features/help-and-usage/document-generation/README.md)
+  - [Help Text](../../../../features/help-and-usage/help-text/README.md)
+  - [Candidate Selection](../../../../features/shell-completion/completion-engine/candidate-selection/README.md)
 
 ## Description
 

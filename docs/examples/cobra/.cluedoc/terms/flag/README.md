@@ -29,11 +29,17 @@ Each Cobra program uses flags, and each flag has a scope. The scope tells which 
 - Feature papers that use this term:
   - [Command Tree](../../features/command-tree/README.md)
   - [Execution & Dispatch](../../features/execution-and-dispatch/README.md)
+  - [Command Lookup](../../features/execution-and-dispatch/command-lookup/README.md)
+  - [Error Reporting](../../features/execution-and-dispatch/error-reporting/README.md)
   - [Lifecycle Hooks](../../features/execution-and-dispatch/lifecycle-hooks/README.md)
   - [Flag Handling](../../features/flag-handling/README.md)
+  - [Flag Constraints](../../features/flag-handling/flag-constraints/README.md)
+  - [Flag Parsing](../../features/flag-handling/flag-parsing/README.md)
+  - [Flag Scopes](../../features/flag-handling/flag-scopes/README.md)
   - [Argument Validation](../../features/argument-validation/README.md)
   - [Help & Usage](../../features/help-and-usage/README.md)
-  - [Shell Completion](../../features/shell-completion/README.md)
+  - [Help Command and Flags](../../features/help-and-usage/help-command-and-flags/README.md)
+  - [Help Text](../../features/help-and-usage/help-text/README.md)
 
 ## Description
 

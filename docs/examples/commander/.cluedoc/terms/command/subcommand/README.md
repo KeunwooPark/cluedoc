@@ -30,10 +30,22 @@ Larger tools group their work under verbs, and each verb is a subcommand. Many f
 - Feature papers that use the term:
   - [Command Model](../../../features/command-model/README.md)
   - [Action Lifecycle](../../../features/command-model/action-lifecycle/README.md)
-  - [Option Parsing](../../../features/option-parsing/README.md)
-  - [Positional Arguments](../../../features/positional-arguments/README.md)
+  - [Command Declaration](../../../features/command-model/command-declaration/README.md)
+  - [Dispatch](../../../features/command-model/dispatch/README.md)
+  - [External Subcommands](../../../features/command-model/external-subcommands/README.md)
+  - [Error Types](../../../features/error-handling/error-types/README.md)
+  - [Exit Control](../../../features/error-handling/exit-control/README.md)
+  - [Suggestions](../../../features/error-handling/suggestions/README.md)
   - [Help Generation](../../../features/help-generation/README.md)
-  - [Error Handling](../../../features/error-handling/README.md)
+  - [Help Content](../../../features/help-generation/help-content/README.md)
+  - [Help Display](../../../features/help-generation/help-display/README.md)
+  - [Help Layout](../../../features/help-generation/help-layout/README.md)
+  - [Option Parsing](../../../features/option-parsing/README.md)
+  - [Parse Loop](../../../features/option-parsing/parse-loop/README.md)
+  - [Positional Rules](../../../features/option-parsing/positional-rules/README.md)
+  - [Option Checks](../../../features/option-parsing/value-resolution/option-checks/README.md)
+  - [Source Priority](../../../features/option-parsing/value-resolution/source-priority/README.md)
+  - [Positional Arguments](../../../features/positional-arguments/README.md)
 
 ## Description
 

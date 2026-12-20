@@ -28,9 +28,14 @@ The word "argument" has three meanings near Commander: every word from the opera
 - Easy to confuse with: [Subcommand](../command/subcommand/README.md), because the name of a subcommand is an operand until the parent matches it.
 - Feature papers that use the term:
   - [Command Model](../../features/command-model/README.md)
-  - [Option Parsing](../../features/option-parsing/README.md)
-  - [Positional Arguments](../../features/positional-arguments/README.md)
+  - [Command Declaration](../../features/command-model/command-declaration/README.md)
+  - [Dispatch](../../features/command-model/dispatch/README.md)
   - [Error Handling](../../features/error-handling/README.md)
+  - [Error Types](../../features/error-handling/error-types/README.md)
+  - [Option Parsing](../../features/option-parsing/README.md)
+  - [Parse Loop](../../features/option-parsing/parse-loop/README.md)
+  - [Positional Rules](../../features/option-parsing/positional-rules/README.md)
+  - [Positional Arguments](../../features/positional-arguments/README.md)
 
 ## Description
 
